@@ -101,7 +101,7 @@ class CartridgesApplication(Adw.Application):
         super().__init__(application_id=shared.APP_ID)
         self.store = Store()
         self.launcher = Launcher()
-        # The Home Lab add-on is optional: without it, games stream to the
+        # The Local Cloud add-on is optional: without it, games stream to the
         # server set in Preferences
         self.agent = HomeLabAgent()
         self.homelab = HomeLab(self.agent)
@@ -146,7 +146,7 @@ class CartridgesApplication(Adw.Application):
 
         if shared.schema.get_boolean("auto-import"):
             self.import_flow.start(quiet=True)
-        # Keep imported Home Lab games in step with the server's catalog
+        # Keep imported Local Cloud games in step with the server's catalog
         if any(game.remote_catalog_id for game in self.store):
             self.import_homelab(quiet=True)
 
@@ -239,22 +239,22 @@ class CartridgesApplication(Adw.Application):
             self.actions.search_web(game, site.get_string())
 
     def import_homelab(self, quiet: bool = False) -> None:
-        """Add the games of the Home Lab's catalog, and update known ones."""
+        """Add the games of the Local Cloud's catalog, and update known ones."""
         destination = self.homelab.connection().ssh_host
         if not catalog.valid_destination(destination):
             if not quiet:
-                self._toast(_("Set the Home Lab SSH destination in Preferences."))
+                self._toast(_("Set the Local Cloud SSH destination in Preferences."))
             return
 
         def done(items: Optional[list[catalog.CatalogGame]], error: Optional[Exception]) -> None:
             if error is not None or items is None:
-                logging.info("Home Lab catalog unavailable: %s", error)
+                logging.info("Local Cloud catalog unavailable: %s", error)
                 if not quiet:
-                    self._toast(str(error) or _("Could not retrieve the Home Lab catalog over SSH."))
+                    self._toast(str(error) or _("Could not retrieve the Local Cloud catalog over SSH."))
                 return
             count = catalog.merge_catalog(self.store, destination, items)
             if not quiet:
-                self._toast(ngettext("{} game in the Home Lab", "{} games in the Home Lab",
+                self._toast(ngettext("{} game in the Local Cloud", "{} games in the Local Cloud",
                                      count).format(count))
 
         run_async(lambda: catalog.fetch_catalog(destination), done)

@@ -720,9 +720,6 @@ msgstr "Verifique su clave API en las preferencias"
 #~ msgid "The title of the game"
 #~ msgstr "El título del juego"
 
-#~ msgid "Developer"
-#~ msgstr "Desarrollador"
-
 #~ msgid "File to open or command to run when launching the game"
 #~ msgstr "Archivo a abrir o comando a ejecutar al iniciar el juego"
 
@@ -865,40 +862,40 @@ msgstr "Verifique su clave API en las preferencias"
 #~ msgid "gaming;launcher;steam;lutris;heroic;bottles;itch;"
 #~ msgstr "gaming;launcher;steam;lutris;heroic;bottles;itch;"
 
-msgid "Import from Home Lab"
-msgstr "Importar del Home Lab"
+msgid "Import from Local Cloud"
+msgstr "Importar de Local Cloud"
 
-msgid "Set the Home Lab SSH destination in Preferences."
-msgstr "Configurá el destino SSH del Home Lab en Preferencias."
+msgid "Set the Local Cloud SSH destination in Preferences."
+msgstr "Configurá el destino SSH de Local Cloud en Preferencias."
 
-msgid "Retrieving games from the Home Lab…"
-msgstr "Consultando los juegos del Home Lab…"
+msgid "Retrieving games from the Local Cloud…"
+msgstr "Consultando los juegos de Local Cloud…"
 
-msgid "Home Lab catalog updated ({} game)."
-msgid_plural "Home Lab catalog updated ({} games)."
-msgstr[0] "Catálogo del Home Lab actualizado ({} juego)."
-msgstr[1] "Catálogo del Home Lab actualizado ({} juegos)."
+msgid "Local Cloud catalog updated ({} game)."
+msgid_plural "Local Cloud catalog updated ({} games)."
+msgstr[0] "Catálogo de Local Cloud actualizado ({} juego)."
+msgstr[1] "Catálogo de Local Cloud actualizado ({} juegos)."
 
-msgid "The Home Lab catalog is empty."
-msgstr "El catálogo del Home Lab está vacío."
+msgid "The Local Cloud catalog is empty."
+msgstr "El catálogo de Local Cloud está vacío."
 
-msgid "The Home Lab catalog is too large."
-msgstr "El catálogo del Home Lab supera el tamaño máximo."
+msgid "The Local Cloud catalog is too large."
+msgstr "El catálogo de Local Cloud supera el tamaño máximo."
 
-msgid "The Home Lab returned an invalid game catalog."
-msgstr "El Home Lab devolvió un catálogo de juegos no válido."
+msgid "The Local Cloud returned an invalid game catalog."
+msgstr "Local Cloud devolvió un catálogo de juegos no válido."
 
-msgid "The Home Lab returned an unsupported game catalog."
-msgstr "La versión del catálogo del Home Lab no es compatible."
+msgid "The Local Cloud returned an unsupported game catalog."
+msgstr "La versión del catálogo de Local Cloud no es compatible."
 
-msgid "The Home Lab catalog contains an invalid game."
-msgstr "El catálogo del Home Lab contiene un juego no válido."
+msgid "The Local Cloud catalog contains an invalid game."
+msgstr "El catálogo de Local Cloud contiene un juego no válido."
 
-msgid "The Home Lab catalog contains invalid launch settings."
-msgstr "El catálogo del Home Lab contiene opciones de inicio no válidas."
+msgid "The Local Cloud catalog contains invalid launch settings."
+msgstr "El catálogo de Local Cloud contiene opciones de inicio no válidas."
 
-msgid "Could not retrieve the Home Lab catalog over SSH."
-msgstr "No se pudo consultar el catálogo del Home Lab por SSH."
+msgid "Could not retrieve the Local Cloud catalog over SSH."
+msgstr "No se pudo consultar el catálogo de Local Cloud por SSH."
 
 #: cartridges/remote_stream.py
 msgid "Could not contact Hermes to manage the game session."
@@ -921,8 +918,8 @@ msgid "Hermes did not acknowledge releasing the game session."
 msgstr "Hermes no confirmó que liberó la sesión del juego."
 
 #: cartridges/remote_stream.py
-msgid "Import the game again from the configured Home Lab."
-msgstr "Volvé a importar el juego desde el Home Lab configurado."
+msgid "Import the game again from the configured Local Cloud."
+msgstr "Volvé a importar el juego desde Local Cloud."
 
 #: cartridges/remote_stream.py
 msgid "Hermes returned an invalid game session ID."
@@ -1024,8 +1021,8 @@ msgstr "Ajustes"
 msgid "No games yet"
 msgstr "Todavía no hay juegos"
 
-msgid "Use Import from Home Lab in the main menu."
-msgstr "Usá «Importar del Home Lab» en el menú principal."
+msgid "Use Import from Local Cloud in the main menu."
+msgstr "Usá «Importar de Local Cloud» en el menú principal."
 
 msgid "Choose a Cover"
 msgstr "Elegir carátula"
@@ -1066,8 +1063,8 @@ msgstr "Descargando…"
 msgid "Could not download the cover: {}"
 msgstr "No se pudo descargar la carátula: {}"
 
-msgid "Wolf app (streams from the Home Lab)"
-msgstr "App de Wolf (se transmite desde el Home Lab)"
+msgid "Wolf app (streams from the Local Cloud)"
+msgstr "App de Wolf (se transmite desde Local Cloud)"
 
 msgid "Optional Steam game ID"
 msgstr "ID de Steam (opcional)"
@@ -1081,8 +1078,8 @@ msgstr "Transmisión"
 msgid "The Steam game ID must be a number."
 msgstr "El ID de Steam tiene que ser un número."
 
-msgid "Home Lab"
-msgstr "Home Lab"
+msgid "Local Cloud"
+msgstr "Local Cloud"
 
 msgid "Wolf server"
 msgstr "Servidor Wolf"
@@ -1144,14 +1141,14 @@ msgstr "El comando para despertar tiene comillas mal cerradas."
 msgid "The wake command is empty."
 msgstr "El comando para despertar está vacío."
 
-msgid "The Home Lab is offline. Check the server or configure wake-up."
-msgstr "El Home Lab está apagado. Revisá el servidor o configurá cómo despertarlo."
+msgid "The Local Cloud is offline. Check the server or configure wake-up."
+msgstr "Local Cloud está apagada. Revisá el servidor o configurá cómo despertarlo."
 
-msgid "The Home Lab did not become available in time."
-msgstr "El Home Lab no respondió a tiempo."
+msgid "The Local Cloud did not become available in time."
+msgstr "Local Cloud no respondió a tiempo."
 
-msgid "Configure the Wolf host and client in Preferences → Home Lab."
-msgstr "Configurá el servidor Wolf y el cliente en Preferencias → Home Lab."
+msgid "Configure the Wolf host and client in Preferences → Local Cloud."
+msgstr "Configurá el servidor Wolf y el cliente en Preferencias → Local Cloud."
 
 msgid "Enter a hostname or IP address without a URL or port."
 msgstr "Ingresá un nombre de host o una IP, sin URL ni puerto."
@@ -1242,10 +1239,10 @@ msgstr "El archivo no es una imagen que Cartuchos pueda leer."
 
 #: cartridges/main.py:254
 #, python-brace-format
-msgid "{} game in the Home Lab"
-msgid_plural "{} games in the Home Lab"
-msgstr[0] "{} juego en el Home Lab"
-msgstr[1] "{} juegos en el Home Lab"
+msgid "{} game in the Local Cloud"
+msgid_plural "{} games in the Local Cloud"
+msgstr[0] "{} juego en Local Cloud"
+msgstr[1] "{} juegos en Local Cloud"
 
 #: cartridges/providers.py:33
 msgid "This PC"
@@ -1256,8 +1253,8 @@ msgid "Installed on this computer"
 msgstr "Instalado en esta computadora"
 
 #: cartridges/providers.py:34
-msgid "Local cloud, streamed from your server"
-msgstr "Nube local, transmitido desde tu servidor"
+msgid "Streamed from your own server"
+msgstr "Transmitido desde tu propio servidor"
 
 #: cartridges/providers.py:36
 msgid "GeForce NOW"
@@ -1268,32 +1265,32 @@ msgid "NVIDIA's cloud"
 msgstr "La nube de NVIDIA"
 
 #: cartridges/homelab/agent.py:155
-msgid "The Home Lab add-on is not available."
-msgstr "El complemento del Home Lab no está disponible."
+msgid "The Local Cloud add-on is not available."
+msgstr "El complemento de Local Cloud no está disponible."
 
 #: cartridges/homelab/service.py:60
-msgid "Another Home Lab launch is in progress."
-msgstr "Ya se está abriendo otro juego del Home Lab."
+msgid "Another Local Cloud launch is in progress."
+msgstr "Ya se está abriendo otro juego de Local Cloud."
 
 #: cartridges/homelab/service.py:91
 msgid "The connection ended before the game showed up."
 msgstr "La conexión terminó antes de que apareciera el juego."
 
 #: cartridges/homelab/stages.py:12
-msgid "Turning the Home Lab on"
-msgstr "Encendiendo el Home Lab"
+msgid "Turning the Local Cloud on"
+msgstr "Encendiendo Local Cloud"
 
 #: cartridges/homelab/stages.py:12
 msgid "It can take a minute or two."
 msgstr "Puede tardar uno o dos minutos."
 
 #: cartridges/homelab/stages.py:13
-msgid "Waiting for the Home Lab to start"
+msgid "Waiting for the Local Cloud to start"
 msgstr "Esperando el arranque"
 
 #: cartridges/homelab/stages.py:14
 msgid "It takes about a minute to boot and open Wolf."
-msgstr "El Home Lab tarda cerca de un minuto en arrancar y abrir Wolf."
+msgstr "El servidor tarda cerca de un minuto en arrancar y abrir Wolf."
 
 #: cartridges/homelab/stages.py:15
 msgid "Preparing the session"
@@ -1345,15 +1342,15 @@ msgstr "La sesión está lista para mostrarse."
 
 #: cartridges/homelab/stream.py:68
 msgid ""
-"Set up the Home Lab in Preferences → Providers, or install the Home Lab add-"
+"Set up the Local Cloud in Preferences → Providers, or install the Local Cloud add-"
 "on."
-msgstr "Configurá el Home Lab en Preferencias → Proveedores, o instalá el complemento del Home Lab."
+msgstr "Configurá Local Cloud en Preferencias → Proveedores, o instalá el complemento de Local Cloud."
 
 #: cartridges/homelab/stream.py:89
 msgid ""
-"The Home Lab is off. Turn it on, or install the Home Lab add-on so Cartuchos "
+"The Local Cloud is off. Turn it on, or install the Local Cloud add-on so Cartuchos "
 "can do it."
-msgstr "El Home Lab está apagado. Encendelo, o instalá el complemento del Home Lab para que Cartuchos pueda hacerlo."
+msgstr "Local Cloud está apagada. Encendela, o instalá el complemento de Local Cloud para que Cartuchos pueda hacerlo."
 
 #: cartridges/ui/details_dialog.py:173
 msgid "Leave the Wolf app empty for games on this PC"
@@ -1376,8 +1373,8 @@ msgid "Providers"
 msgstr "Proveedores"
 
 #: cartridges/ui/providers_page.py:39
-msgid "Use the Home Lab Add-on"
-msgstr "Usar el complemento del Home Lab"
+msgid "Use the Local Cloud Add-on"
+msgstr "Usar el complemento de Local Cloud"
 
 #: cartridges/ui/providers_page.py:44
 msgid "Server"
@@ -1427,8 +1424,8 @@ msgid "Set by the add-on"
 msgstr "Lo indica el complemento"
 
 #: cartridges/ui/providers_page.py:81
-msgid "Defaults for Home Lab games; each game can have its own"
-msgstr "Valores por omisión de los juegos del Home Lab; cada juego puede tener los suyos"
+msgid "Defaults for Local Cloud games; each game can have its own"
+msgstr "Valores por omisión de los juegos de Local Cloud; cada juego puede tener los suyos"
 
 #: cartridges/ui/providers_page.py:105
 msgid "Import the Cloud Library"
@@ -1444,8 +1441,8 @@ msgstr "Encender"
 
 #: cartridges/ui/home/server_status.py:44
 #, python-brace-format
-msgid "Home Lab: {}"
-msgstr "Home Lab: {}"
+msgid "Local Cloud: {}"
+msgstr "Local Cloud: {}"
 
 #: cartridges/ui/home/stream_settings.py:27
 msgid "Frames per second = refresh rate of the screen"
@@ -1492,8 +1489,8 @@ msgid "Turn Off"
 msgstr "Apagar"
 
 #: cartridges/ui/home/server_status.py
-msgid "Turn Off the Home Lab?"
-msgstr "¿Apagar el Home Lab?"
+msgid "Turn Off the Local Cloud?"
+msgstr "¿Apagar Local Cloud?"
 
 #: cartridges/ui/home/server_status.py
 msgid "Games streaming from it will close."
@@ -1517,9 +1514,9 @@ msgstr "Esta PC: importa de Steam, Lutris, Heroic, Bottles, itch, Legendary, Ret
 
 #: data/page.kramo.Cartridges.metainfo.xml.in:12
 msgid ""
-"Home Lab: games streamed from your own server through Wolf, with per-game "
+"Local Cloud: games streamed from your own server through Wolf, with per-game "
 "stream settings"
-msgstr "Home Lab: juegos transmitidos desde tu propio servidor con Wolf, con ajustes de transmisión por juego"
+msgstr "Local Cloud: juegos transmitidos desde tu propio servidor con Wolf, con ajustes de transmisión por juego"
 
 #: data/page.kramo.Cartridges.metainfo.xml.in:13
 msgid "GeForce NOW: your cloud library, opening each game directly"
@@ -1552,12 +1549,12 @@ msgid "Every cartridge in a grid"
 msgstr "Todos los cartuchos en una cuadrícula"
 
 #: data/page.kramo.Cartridges.metainfo.xml.in:57
-msgid "Opening a Home Lab game"
-msgstr "Abriendo un juego del Home Lab"
+msgid "Opening a Local Cloud game"
+msgstr "Abriendo un juego de Local Cloud"
 
 #: data/page.kramo.Cartridges.metainfo.xml.in:61
-msgid "Preferences: Home Lab and GeForce NOW"
-msgstr "Preferencias: Home Lab y GeForce NOW"
+msgid "Preferences: Local Cloud and GeForce NOW"
+msgstr "Preferencias: Local Cloud y GeForce NOW"
 
 #: cartridges/ui/home/panel.py:59
 msgid "Game"
@@ -1600,5 +1597,9 @@ msgid "Remove from Library"
 msgstr "Quitar de la biblioteca"
 
 #: cartridges/ui/home/panel.py:226
-msgid "Home Lab games need their Wolf app."
-msgstr "Los juegos del Home Lab necesitan su app de Wolf."
+msgid "Local Cloud games need their Wolf app."
+msgstr "Los juegos de Local Cloud necesitan su app de Wolf."
+
+#: cartridges/ui/home/panel.py:61
+msgid "Developer"
+msgstr "Desarrollador"

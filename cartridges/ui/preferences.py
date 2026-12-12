@@ -127,7 +127,7 @@ class CartridgesPreferences(Adw.PreferencesDialog):
         shared.schema.bind("fullscreen", fullscreen, "active", Gio.SettingsBindFlags.DEFAULT)
         self.behavior_group.add(fullscreen)
 
-        # Where games play besides this PC: the Home Lab and GeForce NOW
+        # Where games play besides this PC: the Local Cloud and GeForce NOW
         self.add(ProvidersPage(agent))
 
         # Make it so only one dialog can be open at a time

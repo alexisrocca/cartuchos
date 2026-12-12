@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""How one Home Lab game streams, edited in place and saved on each change."""
+"""How one Local Cloud game streams, edited in place and saved on each change."""
 
 from typing import Callable, Optional
 

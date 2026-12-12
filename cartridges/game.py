@@ -46,14 +46,14 @@ FIELDS = (
     "version",
 )
 
-# Games streamed from the Home Lab (Wolf, through Hestia). Saved only when
+# Games streamed from the Local Cloud (Wolf, through Hestia). Saved only when
 # they differ from these defaults, so other games' files stay as they were.
 REMOTE_FIELDS: dict[str, Any] = {
     "remote_app": "",               # the Wolf app that opens the game
     "remote_selection": "",         # "steam:<appid>": wait for it to start
     "remote_status": "",
     "remote_relative_mouse": False,
-    "remote_catalog_id": "",        # set by the Home Lab catalog import
+    "remote_catalog_id": "",        # set by the Local Cloud catalog import
     "remote_catalog_game_id": "",
     # sha256 of the cover the catalog sent; "manual" when the user chose one
     # (then the catalog leaves it alone)
@@ -127,7 +127,7 @@ class Game(GObject.Object):
 
     @property
     def streamed(self) -> bool:
-        """Whether the game is streamed from the Home Lab."""
+        """Whether the game is streamed from the Local Cloud."""
         return bool(self.remote_app)
 
     def to_dict(self) -> dict[str, Any]:

@@ -6,7 +6,7 @@
 now part of Cartuchos: its games, covers and stream settings, once.
 
 The old edition is only read: nothing of it is changed or removed.
-Wake-up settings stay behind, because turning the server on is the Home Lab
+Wake-up settings stay behind, because turning the server on is the Local Cloud
 add-on's job now.
 """
 

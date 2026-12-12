@@ -24,7 +24,7 @@ def last_played_text(timestamp: int, now: Optional[float] = None) -> str:
 
 
 def stream_text(game: Game) -> str:
-    """"1080p · 60 FPS" for a Home Lab game."""
+    """"1080p · 60 FPS" for a Local Cloud game."""
     video = game_video(game)
     fps = _("display FPS") if video["fps_auto"] else f"{video['fps']} FPS"
     resolution = video["resolution"] if video["resolution"] == "4K" else f"{video['resolution']}p"

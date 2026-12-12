@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The bar over the library: brand, filter, Home Lab, pages, search and menus."""
+"""The bar over the library: brand, filter, Local Cloud, pages, search and menus."""
 
 from typing import Callable
 
@@ -40,7 +40,7 @@ def add_menu() -> Gio.Menu:
     add.append(_("Add Game"), "app.add_game")
     imports = Gio.Menu()
     imports.append(_("Import"), "app.import")
-    imports.append(_("Import from Home Lab"), "app.import_homelab")
+    imports.append(_("Import from Local Cloud"), "app.import_homelab")
     menu = Gio.Menu()
     menu.append_section(None, add)
     menu.append_section(None, imports)
@@ -48,7 +48,7 @@ def add_menu() -> Gio.Menu:
 
 
 class HomeHeader(Adw.Bin):
-    """Brand and library filter on the left; the Home Lab, the view, search,
+    """Brand and library filter on the left; the Local Cloud, the view, search,
     adding and the menu on the right; nothing in the middle, so the art of
     the game shows. `on_source`, `on_provider`, `on_page(name)` and
     `on_back_from_hidden()` report what the user picked. Adw.HeaderBar

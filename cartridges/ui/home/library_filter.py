@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""What part of the library is shown, as one button: "All Games", "Home Lab",
+"""What part of the library is shown, as one button: "All Games", "Local Cloud",
 "This PC · Steam"… Its menu picks where games are played and where they
 came from, with how many games each has."""
 
@@ -78,7 +78,7 @@ class LibraryFilter(Gtk.MenuButton):
                      for pid, count in provider_counts]
             self._section(_("Plays On"), rows, provider, self._provider_picked)
         # Sources narrow a provider down; with every provider shown they
-        # would repeat them (Home Lab, GeForce NOW…)
+        # would repeat them (Local Cloud, GeForce NOW…)
         if (provider != ALL or len(provider_counts) < 2) and (len(source_counts) > 1 or source != ALL):
             rows = [(ALL, "view-grid-symbolic", _("All Sources"), sum(n for _s, n in source_counts))]
             rows += [(sid, source_icon(sid), source_name(sid), count) for sid, count in source_counts]

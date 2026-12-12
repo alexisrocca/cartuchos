@@ -13,7 +13,7 @@ from cartridges.game import Game
 
 
 class ProviderBadge(Gtk.Box):
-    """A pill with the provider of a game: "Home Lab", "GeForce NOW"…"""
+    """A pill with the provider of a game: "Local Cloud", "GeForce NOW"…"""
 
     __gtype_name__ = "CartuchosProviderBadge"
 

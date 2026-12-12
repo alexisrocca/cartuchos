@@ -56,6 +56,6 @@ def source_name(source_id: str) -> str:
     if source_id == "imported":
         return _("Added")
     if source_id == "homelab":
-        return _("Home Lab")
+        return _("Local Cloud")
     source = BY_ID.get(source_id.split("_")[0])
     return source.name if source else source_id

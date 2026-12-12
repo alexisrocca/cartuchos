@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Running programs of the Home Lab setup (Hestia, ssh, the wake command) on
+"""Running programs of the Local Cloud setup (Hestia, ssh, the wake command) on
 the host, as argv lists: nothing here goes through a shell."""
 
 import os

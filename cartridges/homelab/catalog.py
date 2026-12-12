@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The Wolf app catalog of the Home Lab, read over SSH and merged into the
+"""The Wolf app catalog of the Local Cloud, read over SSH and merged into the
 library. The catalog is untrusted input: everything is validated and bounded,
 and nothing from it reaches a command line."""
 
@@ -83,30 +83,30 @@ def read_cover(value: object) -> Optional[bytes]:
 
 def parse_catalog(payload: bytes) -> list[CatalogGame]:
     if len(payload) > MAX_CATALOG_SIZE:
-        raise ValueError(_("The Home Lab catalog is too large."))
+        raise ValueError(_("The Local Cloud catalog is too large."))
     try:
         catalog = json.loads(payload)
     except (ValueError, RecursionError) as error:
-        raise ValueError(_("The Home Lab returned an invalid game catalog.")) from error
+        raise ValueError(_("The Local Cloud returned an invalid game catalog.")) from error
 
     if (not isinstance(catalog, dict) or type(catalog.get("version")) is not int
             or catalog["version"] != 1 or not isinstance(catalog.get("games"), list)):
-        raise ValueError(_("The Home Lab returned an unsupported game catalog."))
+        raise ValueError(_("The Local Cloud returned an unsupported game catalog."))
     if len(catalog["games"]) > MAX_GAMES:
-        raise ValueError(_("The Home Lab catalog is too large."))
+        raise ValueError(_("The Local Cloud catalog is too large."))
 
     seen: set[str] = set()
     items = []
     cover_budget = MAX_LOCAL_ART
     for entry in catalog["games"]:
         if not isinstance(entry, dict):
-            raise ValueError(_("The Home Lab catalog contains an invalid game."))
+            raise ValueError(_("The Local Cloud catalog contains an invalid game."))
         identifier, name, app = (entry.get(key) for key in ("id", "name", "app"))
         if (not isinstance(identifier, str) or not IDENTIFIER.fullmatch(identifier)
                 or identifier in seen
                 or not all(isinstance(value, str) and 0 < len(value.strip()) <= 256
                            and value.isprintable() for value in (name, app))):
-            raise ValueError(_("The Home Lab catalog contains an invalid game."))
+            raise ValueError(_("The Local Cloud catalog contains an invalid game."))
 
         selection = entry.get("selection")
         status = entry.get("status_channel")
@@ -114,9 +114,9 @@ def parse_catalog(payload: bytes) -> list[CatalogGame]:
         for value, pattern in ((selection, SELECTION), (status, STATUS)):
             if value is not None and (not isinstance(value, str) or len(value) > 128
                                       or (value and not pattern.fullmatch(value))):
-                raise ValueError(_("The Home Lab catalog contains invalid launch settings."))
+                raise ValueError(_("The Local Cloud catalog contains invalid launch settings."))
         if mouse is not None and type(mouse) is not bool:
-            raise ValueError(_("The Home Lab catalog contains invalid launch settings."))
+            raise ValueError(_("The Local Cloud catalog contains invalid launch settings."))
 
         cover = read_cover(entry.get("cover")) if cover_budget else None
         cover_digest = hashlib.sha256(entry["cover"].encode()).hexdigest() if cover else ""
@@ -133,7 +133,7 @@ def parse_catalog(payload: bytes) -> list[CatalogGame]:
 def fetch_catalog(destination: str) -> list[CatalogGame]:
     """Read the catalog over SSH. Runs in a worker thread."""
     if not valid_destination(destination):
-        raise RuntimeError(_("Set the Home Lab SSH destination in Preferences."))
+        raise RuntimeError(_("Set the Local Cloud SSH destination in Preferences."))
     # The remote command is constant: catalog data never reaches a command line
     command, env = host_argv([
         "ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=4",
@@ -142,7 +142,7 @@ def fetch_catalog(destination: str) -> list[CatalogGame]:
     ])
     deadline = monotonic() + FETCH_SECONDS
     payload = bytearray()
-    failed = _("Could not retrieve the Home Lab catalog over SSH.")
+    failed = _("Could not retrieve the Local Cloud catalog over SSH.")
     try:
         with subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL,
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as process:
@@ -155,7 +155,7 @@ def fetch_catalog(destination: str) -> list[CatalogGame]:
                         return parse_catalog(bytes(payload))
                     payload.extend(chunk)
                     if len(payload) > MAX_CATALOG_SIZE:
-                        raise ValueError(_("The Home Lab catalog is too large."))
+                        raise ValueError(_("The Local Cloud catalog is too large."))
                     if monotonic() >= deadline:
                         break
                 raise RuntimeError(failed)
@@ -222,6 +222,6 @@ def save_cover(game_id: str, cover: bytes) -> bool:
             path.write_bytes(cover)
             covers.save(game_id, path)
         except OSError as error:
-            logging.warning("Could not save the Home Lab cover of %s: %s", game_id, error)
+            logging.warning("Could not save the Local Cloud cover of %s: %s", game_id, error)
             return False
     return True

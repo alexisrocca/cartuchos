@@ -9,7 +9,7 @@
     <p>Cartuchos is a game launcher with a console look: a carousel of 3D cartridges for every game you have, wherever it runs.</p>
     <ul>
       <li>This PC: imports from Steam, Lutris, Heroic, Bottles, itch, Legendary, RetroArch, Flatpak and desktop entries, with no login</li>
-      <li>Home Lab: games streamed from your own server through Wolf, with per-game stream settings</li>
+      <li>Local Cloud: games streamed from your own server through Wolf, with per-game stream settings</li>
       <li>GeForce NOW: your cloud library, opening each game directly</li>
     </ul>
     <p>Filter by where games play and where they came from, search, sort, hide games and download cover art from SteamGridDB. Keyboard and gamepad friendly.</p>
@@ -54,21 +54,26 @@
     </screenshot>
     <screenshot>
       <image>https://raw.githubusercontent.com/alexisrocca/cartuchos/main/data/screenshots/5.png</image>
-      <caption>Opening a Home Lab game</caption>
+      <caption>Opening a Local Cloud game</caption>
     </screenshot>
     <screenshot>
       <image>https://raw.githubusercontent.com/alexisrocca/cartuchos/main/data/screenshots/6.png</image>
-      <caption>Preferences: Home Lab and GeForce NOW</caption>
+      <caption>Preferences: Local Cloud and GeForce NOW</caption>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.13.1-9" date="2026-12-12">
+      <description translate="no">
+        <p>The home server provider is now called Local Cloud, and the project lives at alexisrocca/cartuchos.</p>
+      </description>
+    </release>
     <release version="2.13.1-8" date="2026-12-12">
       <description translate="no">
-        <p>One app for every game: This PC, the Home Lab (local cloud) and GeForce NOW.</p>
+        <p>One app for every game: This PC, the Local Cloud and GeForce NOW.</p>
         <ul>
           <li>Providers: filter by where games play, with a badge on every cartridge</li>
-          <li>Home Lab games stream through Wolf; the optional Home Lab add-on turns the server on and off</li>
+          <li>Local Cloud games stream through Wolf; the optional Local Cloud add-on turns the server on and off</li>
           <li>A cleaner header, a dark look throughout and a new Providers page in Preferences</li>
           <li>Games are edited in place in the side panel</li>
           <li>Rewritten internals: separate services, tests, and many fixes</li>

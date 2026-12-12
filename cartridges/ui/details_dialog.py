@@ -167,9 +167,9 @@ class DetailsDialog(Adw.Dialog):
         self.set_focus(self.name)
 
     def _add_home_lab_rows(self, game: Optional[Game]) -> None:
-        """A game streamed from the Home Lab: the Wolf app that opens it and,
+        """A game streamed from the Local Cloud: the Wolf app that opens it and,
         for a Steam game, its ID (to wait until it is running)."""
-        group = Adw.PreferencesGroup(title=_("Home Lab"),
+        group = Adw.PreferencesGroup(title=_("Local Cloud"),
                                      description=_("Leave the Wolf app empty for games on this PC"))
         self.remote_app = Adw.EntryRow(title=_("Wolf App"))
         self.remote_steam_id = Adw.EntryRow(title=_("Steam Game ID (Optional)"),
@@ -255,7 +255,7 @@ class DetailsDialog(Adw.Dialog):
         if not final_name:
             create_dialog(self, title, _("Game title cannot be empty."))
             return
-        # A Home Lab game needs no executable: Wolf opens it
+        # A Local Cloud game needs no executable: Wolf opens it
         if not final_executable and not remote_app:
             create_dialog(self, title, _("Executable cannot be empty."))
             return
@@ -284,7 +284,7 @@ class DetailsDialog(Adw.Dialog):
         if self.cover_changed:
             covers.save(game.game_id, self.cover_path)
             if game.remote_catalog_id:
-                # Chosen by hand: the Home Lab catalog must not replace it
+                # Chosen by hand: the Local Cloud catalog must not replace it
                 game.remote_cover_digest = "manual"
 
         if is_new:

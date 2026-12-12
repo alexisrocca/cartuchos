@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The Home Lab as the rest of Cartuchos sees it: where Wolf is, and the
+"""The Local Cloud as the rest of Cartuchos sees it: where Wolf is, and the
 launch going on (one at a time), told through signals in the main thread."""
 
 import logging
@@ -30,7 +30,7 @@ class HomeLab(GObject.Object):
 
     @GObject.Signal(name="launch-started", arg_types=[object])
     def launch_started(self, _game):  # type: ignore
-        """A Home Lab game started launching"""
+        """A Local Cloud game started launching"""
 
     @GObject.Signal(name="launch-stage", arg_types=[object, str])
     def launch_stage(self, _game, _stage):  # type: ignore
@@ -57,7 +57,7 @@ class HomeLab(GObject.Object):
     # -- launching --
     def launch(self, game: Game, screen_fps: int = 60) -> None:
         if self.stream is not None:
-            self.emit("launch-ended", game, _("Another Home Lab launch is in progress."))
+            self.emit("launch-ended", game, _("Another Local Cloud launch is in progress."))
             return
         settings = StreamSettings.from_game(game, self.connection(), screen_fps)
         wake = self.agent.wake_blocking if self.agent.in_use else None
@@ -85,7 +85,7 @@ class HomeLab(GObject.Object):
             error = str(exc) or type(exc).__name__
         except Exception as exc:  # noqa: BLE001  pylint: disable=broad-exception-caught
             # Never leave the launch screen on "Preparing…" without saying why
-            logging.exception("Home Lab launch of %s failed", game.name)
+            logging.exception("Local Cloud launch of %s failed", game.name)
             error = str(exc) or type(exc).__name__
         if not error and not reached_video and not stream.cancelled.is_set():
             error = _("The connection ended before the game showed up.")

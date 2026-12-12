@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""While a Home Lab game opens: its cartridge turning slowly and the stages
+"""While a Local Cloud game opens: its cartridge turning slowly and the stages
 of the launch going by."""
 
 import math

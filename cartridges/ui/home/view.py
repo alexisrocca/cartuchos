@@ -278,7 +278,7 @@ class LibraryHome(Adw.Bin):
         if (game := self.game) is not None:
             self.actions.launch(game)
 
-    # -- Home Lab launches --
+    # -- Local Cloud launches --
     def _launch_started(self, game: Game) -> None:
         self.launching = game
         self.panel.set_reveal_child(False)

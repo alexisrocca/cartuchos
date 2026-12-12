@@ -1,1 +1,1 @@
-"""The Home Lab: games streamed from a Wolf server through Hestia (Moonlight)."""
+"""The Local Cloud: games streamed from a Wolf server through Hestia (Moonlight)."""

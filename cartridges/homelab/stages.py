@@ -2,15 +2,15 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""What the launch screen says during each stage of a Home Lab launch."""
+"""What the launch screen says during each stage of a Local Cloud launch."""
 
 
 def stage_text(stage: str) -> tuple[str, str]:
     """Title and description of a stage, or empty strings if unknown."""
     return {
         "locate": (_("Preparing…"), ""),
-        "power-on": (_("Turning the Home Lab on"), _("It can take a minute or two.")),
-        "boot": (_("Waiting for the Home Lab to start"),
+        "power-on": (_("Turning the Local Cloud on"), _("It can take a minute or two.")),
+        "boot": (_("Waiting for the Local Cloud to start"),
                  _("It takes about a minute to boot and open Wolf.")),
         "prepare": (_("Preparing the session"), _("Wolf is opening the game on a virtual screen.")),
         "connect": (_("Connecting the stream"), _("Setting up video and audio.")),

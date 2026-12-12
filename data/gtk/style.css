@@ -89,6 +89,6 @@
 .home-server-light.off { background: alpha(white, .4); }
 .home-server-menu { padding: 8px; min-width: 200px; }
 
-/* Home Lab launches */
+/* Local Cloud launches */
 .home-launch { padding: 48px; color: white; }
 .home-launch .error { color: #ff8f8f; }

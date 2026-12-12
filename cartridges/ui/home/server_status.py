@@ -2,9 +2,9 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The Home Lab in the header: a server icon with a light (green on, amber
+"""The Local Cloud in the header: a server icon with a light (green on, amber
 changing, grey off) whose menu says the state and turns the server on or
-off. Only there when the Home Lab add-on is: Cartuchos only shows what the
+off. Only there when the Local Cloud add-on is: Cartuchos only shows what the
 add-on says and asks it to act."""
 
 from typing import Callable
@@ -48,7 +48,7 @@ class ServerStatus(Gtk.MenuButton):
         self.set_child(icon)
 
         menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, css_classes=["home-server-menu"])
-        menu.append(Gtk.Label(label=_("Home Lab"), xalign=0, css_classes=["heading"]))
+        menu.append(Gtk.Label(label=_("Local Cloud"), xalign=0, css_classes=["heading"]))
         self.state = Gtk.Label(xalign=0, css_classes=["dim-label"])
         menu.append(self.state)
         self.wake = Gtk.Button(label=_("Turn On"), css_classes=["suggested-action", "pill"], margin_top=8)
@@ -62,7 +62,7 @@ class ServerStatus(Gtk.MenuButton):
 
         agent.connect("changed", lambda *_: self.update())
         agent.connect("failed", lambda _agent, _operation, message: on_toast(
-            Adw.Toast(title=_("Home Lab: {}").format(message), use_markup=False)))
+            Adw.Toast(title=_("Local Cloud: {}").format(message), use_markup=False)))
         self.update()
 
     def update(self) -> None:
@@ -71,7 +71,7 @@ class ServerStatus(Gtk.MenuButton):
         text = state_text(state)
         self.state.set_label(text)
         # The variable is the state of the server: on, off, turning on…
-        self.set_tooltip_text(_("Home Lab: {}").format(text))
+        self.set_tooltip_text(_("Local Cloud: {}").format(text))
         if self.light:
             self.dot.remove_css_class(self.light)
         self.light = light(state)
@@ -81,7 +81,7 @@ class ServerStatus(Gtk.MenuButton):
 
     def _confirm_power_off(self) -> None:
         self.popdown()
-        dialog = Adw.AlertDialog.new(_("Turn Off the Home Lab?"),
+        dialog = Adw.AlertDialog.new(_("Turn Off the Local Cloud?"),
                                      _("Games streaming from it will close."))
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("off", _("Turn Off"))

@@ -66,7 +66,7 @@ class SgdbHelper:
         """Get grid results for a game. Can raise an exception."""
         kind, _sep, steam_id = game.remote_selection.partition(":")
         if kind == "steam" and steam_id.isdigit():
-            # Home Lab games with a Steam ID: the exact game, not a name search
+            # Local Cloud games with a Steam ID: the exact game, not a name search
             uri = f"{self.base_url}games/steam/{steam_id}"
         else:
             uri = f"{self.base_url}search/autocomplete/{quote(game.name, safe='')}"
@@ -111,7 +111,7 @@ class SgdbHelper:
         if not use_sgdb or game.blacklisted:
             return
 
-        # Home Lab games: the catalog provides the art. SteamGridDB is only a
+        # Local Cloud games: the catalog provides the art. SteamGridDB is only a
         # fallback for Steam games without it, and never searches by name
         # (it matched "Desktop" to Desktop Dungeons).
         if game.remote_app:

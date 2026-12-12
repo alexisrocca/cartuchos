@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The Home Lab add-on, seen from Cartuchos.
+"""The Local Cloud add-on, seen from Cartuchos.
 
 Power and connection are not Cartuchos' business: the add-on (home-lab-agent,
 a D-Bus service of the session) knows whether the server is on, turns it on
@@ -72,7 +72,7 @@ class HomeLabAgent(GObject.Object):
         try:
             proxy = Gio.DBusProxy.new_for_bus_finish(result)
         except GLib.Error as error:
-            logging.info("Home Lab add-on unavailable: %s", error.message)
+            logging.info("Local Cloud add-on unavailable: %s", error.message)
             return
         proxy.connect("g-properties-changed", lambda *_: self.emit("changed"))
         proxy.connect("notify::g-name-owner", lambda *_: self._owner_changed())
@@ -127,11 +127,11 @@ class HomeLabAgent(GObject.Object):
                 proxy.call_finish(result)
             except GLib.Error as error:
                 if error.matches(Gio.dbus_error_quark(), Gio.DBusError.SERVICE_UNKNOWN):
-                    logging.info("Home Lab add-on not installed")
+                    logging.info("Local Cloud add-on not installed")
                     self.available = False
                 else:
                     self.last_error = remote_message(error)
-                    logging.warning("Home Lab add-on: %s failed: %s", method, self.last_error)
+                    logging.warning("Local Cloud add-on: %s failed: %s", method, self.last_error)
                     self.emit("failed", method, self.last_error)
                 self.emit("changed")
                 return
@@ -152,7 +152,7 @@ class HomeLabAgent(GObject.Object):
         """From a worker thread: ask the add-on to turn the server on.
         Waiting for Wolf is the stream's job."""
         if self.proxy is None:
-            raise RuntimeError(_("The Home Lab add-on is not available."))
+            raise RuntimeError(_("The Local Cloud add-on is not available."))
         try:
             self.proxy.call_sync("Wake", GLib.Variant("(b)", (False,)), Gio.DBusCallFlags.NONE,
                                  TIMEOUT_MS, None)

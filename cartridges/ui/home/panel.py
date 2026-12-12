@@ -81,7 +81,7 @@ class GamePanel(Gtk.Box):
         return group
 
     def _home_lab_group(self) -> Adw.PreferencesGroup:
-        group = Adw.PreferencesGroup(title=_("Home Lab"))
+        group = Adw.PreferencesGroup(title=_("Local Cloud"))
         self.wolf_app = self._entry(_("Wolf App"), lambda text: self._apply_wolf_app(text))
         self.steam_id = self._entry(_("Steam Game ID (Optional)"), lambda text: self._apply_steam_id(text))
         self.steam_id.set_input_purpose(Gtk.InputPurpose.DIGITS)
@@ -149,7 +149,7 @@ class GamePanel(Gtk.Box):
                            (self.steam_id, self._steam_id(game))):
             if new or not row.has_focus():
                 self._set_text(row, value)
-        # GeForce NOW builds its command; Home Lab games have none
+        # GeForce NOW builds its command; Local Cloud games have none
         self.command.set_visible(provider == LOCAL)
         self.home_lab.set_visible(provider == HOMELAB)
         self.mouse.set_active(game.remote_relative_mouse)
@@ -223,7 +223,7 @@ class GamePanel(Gtk.Box):
         if self.game is None:
             return
         if not app:
-            self._refuse(self.wolf_app, self.game.remote_app, _("Home Lab games need their Wolf app."))
+            self._refuse(self.wolf_app, self.game.remote_app, _("Local Cloud games need their Wolf app."))
             return
         self._change(remote_app=app)
 

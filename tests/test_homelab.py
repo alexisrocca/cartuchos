@@ -1,4 +1,4 @@
-"""Providers and the Home Lab: catalog, streams, the add-on's connection and
+"""Providers and the Local Cloud: catalog, streams, the add-on's connection and
 bringing in the old Home Lab edition. No real server, plug or add-on."""
 
 import base64

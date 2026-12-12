@@ -192,7 +192,7 @@ class GameActions:
 
     def _cover_changed(self, game: Game) -> None:
         if game.remote_catalog_id:
-            # Chosen by hand: the Home Lab catalog must not replace it
+            # Chosen by hand: the Local Cloud catalog must not replace it
             game.remote_cover_digest = "manual"
         game.save()
         game.update()

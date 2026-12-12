@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""One Home Lab launch: wait for Wolf (asking the add-on to turn the server
+"""One Local Cloud launch: wait for Wolf (asking the add-on to turn the server
 on if needed), then run Hestia and follow it until the first frame.
 
 Runs in a worker thread and reports stages through `emit(stage)`; it touches
@@ -41,7 +41,7 @@ FIRST_FRAME_SECONDS = 180
 
 class RemoteStream:
     def __init__(self, settings: StreamSettings, wake: Optional[Callable[[], None]] = None) -> None:
-        """`wake` asks the Home Lab add-on to turn the server on; without it
+        """`wake` asks the Local Cloud add-on to turn the server on; without it
         an offline server is an error."""
         self.settings = settings
         self.wake = wake
@@ -65,7 +65,7 @@ class RemoteStream:
         config = self.settings
         connection = config.connection
         if not connection.host or not connection.client:
-            raise RuntimeError(_("Set up the Home Lab in Preferences → Providers, or install the Home Lab add-on."))
+            raise RuntimeError(_("Set up the Local Cloud in Preferences → Providers, or install the Local Cloud add-on."))
         if not HOST.fullmatch(connection.host):
             raise RuntimeError(_("Enter a hostname or IP address without a URL or port."))
         if config.selection and not SELECTION.fullmatch(config.selection):
@@ -74,7 +74,7 @@ class RemoteStream:
             not CATALOG_GAME_ID.fullmatch(config.catalog_game_id)
             or config.catalog_id != catalog_key(connection.ssh_host, config.catalog_game_id)
         ):
-            raise RuntimeError(_("Import the game again from the configured Home Lab."))
+            raise RuntimeError(_("Import the game again from the configured Local Cloud."))
 
     def run(self, emit: Callable[[str], None]) -> None:
         self.check()
@@ -86,7 +86,7 @@ class RemoteStream:
         if self.ready() or self.cancelled.is_set():
             return
         if self.wake is None:
-            raise RuntimeError(_("The Home Lab is off. Turn it on, or install the Home Lab add-on "
+            raise RuntimeError(_("The Local Cloud is off. Turn it on, or install the Local Cloud add-on "
                                  "so Cartuchos can do it."))
         emit("power-on")
         self.wake()
@@ -96,7 +96,7 @@ class RemoteStream:
             if self.ready():
                 return
             if monotonic() >= deadline:
-                raise RuntimeError(_("The Home Lab did not become available in time."))
+                raise RuntimeError(_("The Local Cloud did not become available in time."))
 
     def command(self, marker: Path) -> tuple[list[str], dict[str, str]]:
         """Hestia's argv and environment for this stream."""

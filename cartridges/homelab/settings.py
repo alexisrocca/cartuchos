@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""How a Home Lab game streams: the server from the preferences, the video
+"""How a Local Cloud game streams: the server from the preferences, the video
 from the game (or the preferences' defaults)."""
 
 import hashlib
@@ -58,7 +58,7 @@ def game_video(game: Game, screen_fps: int = 60) -> dict[str, Any]:
 
 @dataclass(frozen=True)
 class Connection:
-    """Where Wolf is and how to reach it: from the Home Lab add-on when it is
+    """Where Wolf is and how to reach it: from the Local Cloud add-on when it is
     in use, from the preferences otherwise."""
 
     host: str
@@ -66,7 +66,7 @@ class Connection:
     ssh_host: str = ""
     client: str = ""
     readiness_check: str = ""
-    by_agent: bool = False     # said by the Home Lab add-on
+    by_agent: bool = False     # said by the Local Cloud add-on
 
     @classmethod
     def from_preferences(cls) -> "Connection":

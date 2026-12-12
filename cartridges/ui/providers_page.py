@@ -2,8 +2,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Preferences of where games play besides this PC: the Home Lab (a local
-cloud) and GeForce NOW (NVIDIA's cloud)."""
+"""Preferences of where games play besides this PC: the Local Cloud (your own
+server) and GeForce NOW (NVIDIA's cloud)."""
 
 from sys import platform
 
@@ -31,12 +31,12 @@ class ProvidersPage(Adw.PreferencesPage):
         self.connect("destroy", lambda *_: agent.disconnect(handler))
         self._agent_changed()
 
-    # -- Home Lab --
+    # -- Local Cloud --
     def _home_lab(self) -> Adw.PreferencesGroup:
         provider = get(HOMELAB)
         group = Adw.PreferencesGroup(title=provider.name, description=provider.description)
 
-        self.use_agent = Adw.SwitchRow(title=_("Use the Home Lab Add-on"))
+        self.use_agent = Adw.SwitchRow(title=_("Use the Local Cloud Add-on"))
         self.use_agent.add_prefix(Gtk.Image.new_from_icon_name("system-shutdown-symbolic"))
         shared.schema.bind("homelab-agent", self.use_agent, "active", BIND)
         group.add(self.use_agent)
@@ -57,7 +57,7 @@ class ProvidersPage(Adw.PreferencesPage):
         self.manual.add_row(port)
         group.add(self.manual)
 
-        import_row = Adw.ButtonRow(title=_("Import from Home Lab"), start_icon_name="list-add-symbolic",
+        import_row = Adw.ButtonRow(title=_("Import from Local Cloud"), start_icon_name="list-add-symbolic",
                                    action_name="app.import_homelab")
         group.add(import_row)
         return group
@@ -78,7 +78,7 @@ class ProvidersPage(Adw.PreferencesPage):
     # -- stream defaults --
     def _stream_defaults(self) -> Adw.PreferencesGroup:
         group = Adw.PreferencesGroup(title=_("Streaming"),
-                                     description=_("Defaults for Home Lab games; each game can have its own"))
+                                     description=_("Defaults for Local Cloud games; each game can have its own"))
         resolution = Adw.ComboRow(title=_("Resolution"), model=Gtk.StringList.new(list(RESOLUTIONS)))
         self._bind_choice(resolution, "remote-resolution", RESOLUTIONS)
         codec = Adw.ComboRow(title=_("Video codec"), model=Gtk.StringList.new(list(CODECS)))

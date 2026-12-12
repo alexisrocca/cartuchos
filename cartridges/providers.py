@@ -2,8 +2,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Where a game runs: on this computer, streamed from the Home Lab (the local
-cloud) or from GeForce NOW (NVIDIA's cloud).
+"""Where a game runs: on this computer, streamed from the Local Cloud (your own
+server) or from GeForce NOW (NVIDIA's cloud).
 
 Sources say where a game was found; providers say where it is played. Each
 game has exactly one, derived from its data, so nothing has to be stored.
@@ -31,7 +31,7 @@ def providers() -> tuple[Provider, ...]:
     """Every provider, in the order the interface shows them."""
     return (
         Provider(LOCAL, _("This PC"), _("Installed on this computer"), "computer-symbolic"),
-        Provider(HOMELAB, _("Home Lab"), _("Local cloud, streamed from your server"),
+        Provider(HOMELAB, _("Local Cloud"), _("Streamed from your own server"),
                  "network-server-symbolic"),
         Provider(GEFORCENOW, _("GeForce NOW"), _("NVIDIA's cloud"), "weather-overcast-symbolic"),
     )
@@ -56,5 +56,5 @@ def in_use(games: Iterable[Game]) -> list[str]:
 
 
 def homelab_configured() -> bool:
-    """Whether the Home Lab has a server to stream from."""
+    """Whether the Local Cloud has a server to stream from."""
     return bool(shared.schema.get_string("remote-host").strip())
