@@ -51,17 +51,15 @@
 .home-ghost:hover, .home-ghost:checked { background: alpha(white, .12); }
 .home-grid > flowboxchild { background: none; padding: 6px; }
 .home-grid-name { color: alpha(white, .82); font-size: .9em; }
-.home-panel-scroll { background: alpha(#0e1016, .82); box-shadow: -20px 0 50px alpha(black, .4); }
-.home-panel { padding: 64px 18px 18px 18px; color: white; }
+/* The sheet scrolls below the header, never under it */
+.home-panel-scroll { background: alpha(#0e1016, .82); box-shadow: -20px 0 50px alpha(black, .4); padding-top: 52px; }
+.home-panel { padding: 12px 20px 32px 20px; color: white; }
 .home-panel .home-meta { font-size: .92em; }
 .home-danger { color: #ff8f8f; border-color: alpha(#ff8f8f, .4); }
+.home-panel-cover { border-radius: 8px; box-shadow: 0 6px 18px alpha(black, .5); }
 .home-search { background: transparent; border: none; box-shadow: none; }
 .home-search entry { background: alpha(white, .12); color: white; }
 .home-status { color: white; }
-menubutton.home-ghost { border: none; padding: 0; background: none; }
-menubutton.home-ghost > button { color: white; border: 1px solid alpha(white, .28); border-radius: 10px;
-                                 padding: 8px 18px; background: transparent; }
-menubutton.home-ghost > button:hover, menubutton.home-ghost > button:checked { background: alpha(white, .12); }
 
 /* Providers: where a game plays */
 .provider-badge { padding: 3px 9px; border-radius: 999px; font-size: .8em; font-weight: 700;

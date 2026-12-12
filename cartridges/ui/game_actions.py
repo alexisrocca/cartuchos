@@ -9,18 +9,20 @@ from the toast's button and from Ctrl+Z.
 """
 
 import logging
+from pathlib import Path
 from time import time
 from typing import Callable, Optional
 from urllib.parse import quote
 
 from gi.repository import Adw, Gio, Gtk
 
-from cartridges import shared
+from cartridges import covers, shared
 from cartridges.game import Game
 from cartridges.homelab.service import HomeLab
 from cartridges.launcher import Launcher, LaunchPlan
 from cartridges.providers import HOMELAB, provider_of
 from cartridges.store.store import Store
+from cartridges.utils.tasks import run_async
 
 SEARCH_SITES = {
     "igdb": ("IGDB", "https://www.igdb.com/search?type=1&q="),
@@ -156,14 +158,54 @@ class GameActions:
             if (toast := self.toasts.pop((game, kind), None)) is not None:
                 toast.dismiss()
 
+    # -- editing in place --
+    def change(self, game: Game, **values: object) -> None:
+        """Set fields of a game (name, developer, executable, remote_*) and
+        save it. Views refresh from the store."""
+        if values.get("remote_app", game.remote_app) != game.remote_app:
+            values.setdefault("remote_status", "")    # the catalog's channel was for the old app
+        changed = {key: value for key, value in values.items() if getattr(game, key) != value}
+        if not changed:
+            return
+        for key, value in changed.items():
+            setattr(game, key, value)
+        game.save()
+        game.update()
+
+    def set_cover(self, game: Game, image: Path, on_done: Optional[Callable[[bool], None]] = None) -> None:
+        """Make an image the game's cover. The conversion runs in a thread."""
+
+        def done(cover: Optional[Path], _error: Optional[Exception]) -> None:
+            if cover is not None:
+                covers.save(game.game_id, cover)
+                self._cover_changed(game)
+            else:
+                self.show_toast(Adw.Toast(title=_("The file is not an image Cartridges can read.")))
+            if on_done:
+                on_done(cover is not None)
+
+        run_async(lambda: covers.cover_from_image(image), done)
+
+    def remove_cover(self, game: Game) -> None:
+        covers.save(game.game_id, None)
+        self._cover_changed(game)
+
+    def _cover_changed(self, game: Game) -> None:
+        if game.remote_catalog_id:
+            # Chosen by hand: the Home Lab catalog must not replace it
+            game.remote_cover_digest = "manual"
+        game.save()
+        game.update()
+
     # -- the rest --
-    def edit(self, game: Optional[Game] = None, on_done: Optional[Callable[[Game], None]] = None) -> None:
-        """Edit a game, or add a new one when there is none."""
+    def add(self, on_done: Optional[Callable[[Game], None]] = None) -> None:
+        """Add a game by hand. Games already in the library are edited in
+        place, in the library's side panel."""
         from cartridges.ui.details_dialog import DetailsDialog  # pylint: disable=import-outside-toplevel
 
         if DetailsDialog.is_open:
             return
-        DetailsDialog(self.store, game, on_done=on_done).present(self.window)
+        DetailsDialog(self.store, on_done=on_done).present(self.window)
 
     def search_web(self, game: Game, site: str) -> None:
         if site not in SEARCH_SITES:

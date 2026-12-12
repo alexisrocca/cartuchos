@@ -1498,3 +1498,107 @@ msgstr "¿Apagar el Home Lab?"
 #: cartridges/ui/home/server_status.py
 msgid "Games streaming from it will close."
 msgstr "Se van a cerrar los juegos que se estén transmitiendo desde él."
+
+#: data/page.kramo.Cartridges.metainfo.xml.in:7
+msgid "Your games, local or in the cloud"
+msgstr "Tus juegos, locales o en la nube"
+
+#: data/page.kramo.Cartridges.metainfo.xml.in:9
+msgid ""
+"Cartuchos is a game launcher with a console look: a carousel of 3D "
+"cartridges for every game you have, wherever it runs."
+msgstr "Cartuchos es un lanzador de juegos con estética de consola: un carrusel de cartuchos 3D con todos tus juegos, se jueguen donde se jueguen."
+
+#: data/page.kramo.Cartridges.metainfo.xml.in:11
+msgid ""
+"This PC: imports from Steam, Lutris, Heroic, Bottles, itch, Legendary, "
+"RetroArch, Flatpak and desktop entries, with no login"
+msgstr "Esta PC: importa de Steam, Lutris, Heroic, Bottles, itch, Legendary, RetroArch, Flatpak y entradas de escritorio, sin iniciar sesión"
+
+#: data/page.kramo.Cartridges.metainfo.xml.in:12
+msgid ""
+"Home Lab: games streamed from your own server through Wolf, with per-game "
+"stream settings"
+msgstr "Home Lab: juegos transmitidos desde tu propio servidor con Wolf, con ajustes de transmisión por juego"
+
+#: data/page.kramo.Cartridges.metainfo.xml.in:13
+msgid "GeForce NOW: your cloud library, opening each game directly"
+msgstr "GeForce NOW: tu biblioteca en la nube, abriendo cada juego directamente"
+
+#: data/page.kramo.Cartridges.metainfo.xml.in:15
+msgid ""
+"Filter by where games play and where they came from, search, sort, hide "
+"games and download cover art from SteamGridDB. Keyboard and gamepad friendly."
+msgstr "Filtrá por dónde se juega y de dónde vino cada juego, buscá, ordená, ocultá juegos y descargá portadas de SteamGridDB. Se usa con teclado y con control."
+
+#: data/page.kramo.Cartridges.metainfo.xml.in:16
+msgid "Cartuchos is a fork of Cartridges by kramo."
+msgstr "Cartuchos es un fork de Cartridges, de kramo."
+
+#: data/page.kramo.Cartridges.metainfo.xml.in:41
+msgid "Carousel with the provider of each game"
+msgstr "Carrusel con el proveedor de cada juego"
+
+#: data/page.kramo.Cartridges.metainfo.xml.in:45
+msgid "Filter by provider and source"
+msgstr "Filtro por proveedor y origen"
+
+#: data/page.kramo.Cartridges.metainfo.xml.in:49
+msgid "Game details and stream settings"
+msgstr "Detalles del juego y ajustes de transmisión"
+
+#: data/page.kramo.Cartridges.metainfo.xml.in:53
+msgid "Every cartridge in a grid"
+msgstr "Todos los cartuchos en una cuadrícula"
+
+#: data/page.kramo.Cartridges.metainfo.xml.in:57
+msgid "Opening a Home Lab game"
+msgstr "Abriendo un juego del Home Lab"
+
+#: data/page.kramo.Cartridges.metainfo.xml.in:61
+msgid "Preferences: Home Lab and GeForce NOW"
+msgstr "Preferencias: Home Lab y GeForce NOW"
+
+#: cartridges/ui/home/panel.py:59
+msgid "Game"
+msgstr "Juego"
+
+#: cartridges/ui/home/panel.py:60
+msgid "Name"
+msgstr "Nombre"
+
+#: cartridges/ui/home/panel.py:62
+msgid "Command"
+msgstr "Comando"
+
+#: cartridges/ui/home/panel.py:66
+msgid "Cover"
+msgstr "Portada"
+
+#: cartridges/ui/home/panel.py:69
+msgid "Choose an Image"
+msgstr "Elegir una imagen"
+
+#: cartridges/ui/home/panel.py:75
+msgid "Remove the Cover"
+msgstr "Quitar la portada"
+
+#: cartridges/ui/home/panel.py:89
+msgid "For games that capture the pointer"
+msgstr "Para juegos que capturan el puntero"
+
+#: cartridges/ui/home/panel.py:96
+msgid "Information"
+msgstr "Información"
+
+#: cartridges/ui/home/panel.py:103
+msgid "Look Up Online"
+msgstr "Buscar en internet"
+
+#: cartridges/ui/home/panel.py:121
+msgid "Remove from Library"
+msgstr "Quitar de la biblioteca"
+
+#: cartridges/ui/home/panel.py:226
+msgid "Home Lab games need their Wolf app."
+msgstr "Los juegos del Home Lab necesitan su app de Wolf."

@@ -39,16 +39,14 @@ class StreamSettingsGroup(Adw.PreferencesGroup):
             [_("Borderless"), _("Fullscreen"), _("Windowed")]))
         self.audio = Adw.ComboRow(title=_("Audio"), model=Gtk.StringList.new(
             [_("Client default"), _("Stereo"), _("5.1 surround"), _("7.1 surround")]))
-        self.mouse = Adw.SwitchRow(title=_("Relative mouse"))
-        self.app_row = Adw.ActionRow(title=_("Wolf app"), subtitle_selectable=True)
         for row in (self.resolution, self.codec, self.fps_auto, self.fps, self.bitrate, self.vsync,
-                    self.frame_pacing, self.window_mode, self.audio, self.mouse, self.app_row):
+                    self.frame_pacing, self.window_mode, self.audio):
             self.add(row)
         for row in (self.resolution, self.codec, self.window_mode, self.audio):
             row.connect("notify::selected", self._changed)
         for row in (self.fps, self.bitrate):
             row.connect("notify::value", self._changed)
-        for row in (self.mouse, self.fps_auto, self.vsync, self.frame_pacing):
+        for row in (self.fps_auto, self.vsync, self.frame_pacing):
             row.connect("notify::active", self._changed)
 
     def show_game(self, game: Optional[Game]) -> None:
@@ -66,10 +64,8 @@ class StreamSettingsGroup(Adw.PreferencesGroup):
         self.bitrate.set_value(video["bitrate"])
         self.window_mode.set_selected(DISPLAY_MODES.index(video["display_mode"]))
         self.audio.set_selected(AUDIO_CONFIGS.index(video["audio"]))
-        self.mouse.set_active(game.remote_relative_mouse)
         self.vsync.set_active(game.remote_vsync)
         self.frame_pacing.set_active(game.remote_frame_pacing)
-        self.app_row.set_subtitle(game.remote_app)
         self.loading = False
 
     def _changed(self, *_args: object) -> None:
@@ -81,7 +77,6 @@ class StreamSettingsGroup(Adw.PreferencesGroup):
         game.remote_bitrate = round(self.bitrate.get_value())
         game.remote_display_mode = DISPLAY_MODES[self.window_mode.get_selected()]
         game.remote_audio = AUDIO_CONFIGS[self.audio.get_selected()]
-        game.remote_relative_mouse = self.mouse.get_active()
         game.remote_vsync = self.vsync.get_active()
         game.remote_frame_pacing = self.frame_pacing.get_active()
         game.save()

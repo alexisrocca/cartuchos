@@ -273,7 +273,7 @@ class CartridgesApplication(Adw.Application):
             if self.window:
                 self.window.home.reveal(game)
 
-        self.actions.edit(on_done=reveal)
+        self.actions.add(on_done=reveal)
 
     def toggle_fullscreen(self) -> None:
         if window := self.get_active_window():

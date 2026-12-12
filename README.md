@@ -55,6 +55,8 @@
 **Interface and experience**
 - The console-style home described above, with a provider badge on every cartridge, and a
   header that groups everything into a few controls.
+- Games are edited in place: the side panel holds the cover, name, developer, command, Home Lab
+  and streaming settings, applied as you go, with no dialogs.
 - Launch screens that say what is happening, consistent dark styling, and full keyboard and
   gamepad navigation.
 

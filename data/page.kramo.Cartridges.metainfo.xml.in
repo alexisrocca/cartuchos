@@ -70,6 +70,7 @@
           <li>Providers: filter by where games play, with a badge on every cartridge</li>
           <li>Home Lab games stream through Wolf; the optional Home Lab add-on turns the server on and off</li>
           <li>A cleaner header, a dark look throughout and a new Providers page in Preferences</li>
+          <li>Games are edited in place in the side panel</li>
           <li>Rewritten internals: separate services, tests, and many fixes</li>
         </ul>
       </description>
