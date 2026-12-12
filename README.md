@@ -66,7 +66,7 @@
   "match the display"), bitrate, V-Sync, frame pacing, window mode and audio.
 - **The Local Cloud add-on is optional.** Turning the server on and off is not the launcher's job:
   an optional session service (`io.github.alexisrocca.HomeLab` on D-Bus, part of the
-  [home-lab](https://github.com/alexisrocca/home-lab) setup) knows whether the server is up,
+  [local-cloud](https://github.com/alexisrocca/local-cloud) setup) knows whether the server is up,
   wakes it and says where Wolf is. When it's installed, the header shows the server's state,
   and launching a game turns the server on first (or, if you prefer, Cartuchos turns it on as
   it opens). Without it, Cartuchos streams to the server you set in **Preferences → Providers**.
