@@ -41,6 +41,13 @@ class ProvidersPage(Adw.PreferencesPage):
         shared.schema.bind("homelab-agent", self.use_agent, "active", BIND)
         group.add(self.use_agent)
 
+        # When the server turns on: as Cartuchos opens, or with the first game
+        self.wake_on_start = Adw.SwitchRow(title=_("Turn On When Cartuchos Opens"))
+        self.wake_on_start.add_prefix(Gtk.Image.new_from_icon_name("media-playback-start-symbolic"))
+        shared.schema.bind("homelab-wake-on-start", self.wake_on_start, "active", BIND)
+        self.wake_on_start.connect("notify::active", lambda *_: self._agent_changed())
+        group.add(self.wake_on_start)
+
         self.manual = Adw.ExpanderRow(title=_("Server"),
                                       subtitle=_("Where Wolf is, when the add-on doesn't say it"))
         self.manual.add_prefix(Gtk.Image.new_from_icon_name(provider.icon_name))
@@ -71,6 +78,11 @@ class ProvidersPage(Adw.PreferencesPage):
         else:
             subtitle = _("Off: games stream to the server set below, which you turn on yourself")
         self.use_agent.set_subtitle(subtitle)
+        # Only the add-on can turn the server on
+        self.wake_on_start.set_sensitive(agent.in_use)
+        self.wake_on_start.set_subtitle(
+            _("Ready by the time you choose a game") if self.wake_on_start.get_active()
+            else _("Off: the server turns on when you play one of its games"))
         # What the add-on says wins: the manual settings are only its fallback
         self.manual.set_subtitle(_("Set by the add-on") if agent.in_use
                                  else _("Where Wolf is, when the add-on doesn't say it"))

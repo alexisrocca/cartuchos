@@ -249,3 +249,48 @@ def test_migration_brings_games_once_and_renumbers(tmp_path: Path, monkeypatch: 
 def test_migration_is_only_for_the_cartuchos_profile(tmp_path: Path):
     write_old_game(tmp_path / "old", {"game_id": "imported_1", "source": "imported", "name": "Hades"})
     assert migration.migrate(tmp_path / "old") == 0
+
+
+# -- turning on as Cartuchos opens --
+class StubAgent:
+    """What wake_when_known needs of HomeLabAgent, without D-Bus."""
+
+    def __init__(self, initial: str) -> None:
+        from cartridges.homelab.agent import HomeLabAgent  # pylint: disable=import-outside-toplevel
+
+        class Agent(HomeLabAgent):
+            __gtype_name__ = f"StubAgent_{initial.replace('-', '_')}"
+            woke = 0
+            current = initial
+
+            @property
+            def in_use(self) -> bool:
+                return True
+
+            @property
+            def state(self) -> str:
+                return self.current
+
+            def wake(self) -> None:
+                self.woke += 1
+
+        self.agent = Agent()
+
+
+@pytest.mark.parametrize("state, wakes", [("offline", 1), ("unplugged", 1), ("online", 0),
+                                          ("booting", 0), ("waking", 0), ("powering-off", 0)])
+def test_wake_on_start_only_when_off(state: str, wakes: int):
+    agent = StubAgent(state).agent
+    agent.wake_when_known()
+    agent.emit("changed")       # later news change nothing: it was decided once
+    assert agent.woke == wakes
+
+
+def test_wake_on_start_waits_for_the_state():
+    agent = StubAgent("unknown").agent
+    agent.wake_when_known()
+    assert agent.woke == 0
+    agent.current = "offline"
+    agent.emit("changed")
+    agent.emit("changed")
+    assert agent.woke == 1

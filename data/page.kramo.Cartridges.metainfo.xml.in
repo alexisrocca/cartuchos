@@ -63,6 +63,16 @@
   </screenshots>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.13.1-10" date="2026-12-12">
+      <description translate="no">
+        <ul>
+          <li>A new cover picker: covers at their real proportions, loading in place, and only the ones that can be shown</li>
+          <li>The cover in the side panel is always the same size</li>
+          <li>Optionally turn the Local Cloud on when Cartuchos opens</li>
+          <li>The server no longer shows as starting while it turns off</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.13.1-9" date="2026-12-12">
       <description translate="no">
         <p>The home server provider is now called Local Cloud, and the project lives at alexisrocca/cartuchos.</p>

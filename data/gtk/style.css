@@ -92,3 +92,13 @@
 /* Local Cloud launches */
 .home-launch { padding: 48px; color: white; }
 .home-launch .error { color: #ff8f8f; }
+
+/* Cover picker: 2:3 covers that lift under the pointer */
+.cover-options > flowboxchild.cover-option { background: none; padding: 8px; border-radius: 14px; }
+.cover-option-image { border-radius: 8px; background: alpha(currentColor, .08);
+                      box-shadow: 0 4px 12px alpha(black, .35); transition: box-shadow 150ms, transform 150ms; }
+.cover-options > flowboxchild.cover-option:hover .cover-option-image,
+.cover-options > flowboxchild.cover-option:focus-visible .cover-option-image {
+  box-shadow: 0 0 0 3px var(--accent-color), 0 8px 20px alpha(black, .45); transform: translateY(-3px); }
+.cover-option-tag { margin: 6px; padding: 2px 8px; border-radius: 999px; font-size: .75em; font-weight: 700;
+                    background: alpha(black, .65); color: white; }

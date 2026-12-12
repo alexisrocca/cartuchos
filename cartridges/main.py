@@ -138,6 +138,8 @@ class CartridgesApplication(Adw.Application):
         migration.migrate()     # games of the old Home Lab edition, once
         self._load_library()
         self.agent.start()
+        if shared.schema.get_boolean("homelab-wake-on-start"):
+            self.agent.wake_when_known()
 
         self.window = CartridgesWindow(self.store, self.actions, self.undo, application=self)
         if self.init_search_term:

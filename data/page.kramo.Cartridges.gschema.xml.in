@@ -8,6 +8,9 @@
          from the Local Cloud add-on (a D-Bus service) when it is installed and
          homelab-agent is on; otherwise from the remote-* keys. -->
     <key name="homelab-agent" type="b"><default>true</default></key>
+    <!-- Through the add-on: turn the server on when Cartuchos opens, instead
+         of when one of its games is played -->
+    <key name="homelab-wake-on-start" type="b"><default>false</default></key>
     <key name="remote-host" type="s"><default>''</default></key>
     <key name="remote-port" type="i"><default>47989</default></key>
     <key name="remote-client" type="s"><default>'hestia-gnome'</default></key>

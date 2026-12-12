@@ -15,6 +15,7 @@ from cartridges import covers, providers
 from cartridges.game import Game
 from cartridges.importer.registry import source_name
 from cartridges.providers import HOMELAB, LOCAL
+from cartridges.ui.cover_image import CoverImage
 from cartridges.ui.game_actions import SEARCH_SITES, GameActions
 from cartridges.ui.home.providers import ProviderBadge
 from cartridges.ui.home.stream_settings import StreamSettingsGroup
@@ -41,8 +42,8 @@ class GamePanel(Gtk.Box):
     # -- building --
     def _head(self) -> Gtk.Widget:
         head = Gtk.Box(spacing=16)
-        self.cover = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, width_request=96, height_request=144,
-                                 can_shrink=True, css_classes=["home-panel-cover"], valign=Gtk.Align.START)
+        # Always the same size: covers come in many resolutions
+        self.cover = CoverImage(112, 168, css_classes=["home-panel-cover"], valign=Gtk.Align.START)
         head.append(self.cover)
         column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER,
                          hexpand=True)

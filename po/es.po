@@ -998,7 +998,7 @@ msgid "Wolf app"
 msgstr "App de Wolf"
 
 msgid "Edit name, cover and more…"
-msgstr "Editar nombre, carátula y más…"
+msgstr "Editar nombre, portada y más…"
 
 msgid "Preparing…"
 msgstr "Preparando…"
@@ -1025,13 +1025,13 @@ msgid "Use Import from Local Cloud in the main menu."
 msgstr "Usá «Importar de Local Cloud» en el menú principal."
 
 msgid "Choose a Cover"
-msgstr "Elegir carátula"
+msgstr "Elegir portada"
 
 msgid "Search SteamGridDB"
 msgstr "Buscar en SteamGridDB"
 
 msgid "Add a SteamGridDB API key in Preferences → SteamGridDB to browse covers."
-msgstr "Agregá una clave de la API de SteamGridDB en Preferencias → SteamGridDB para ver carátulas."
+msgstr "Agregá una clave de la API de SteamGridDB en Preferencias → SteamGridDB para ver portadas."
 
 msgid "Searching…"
 msgstr "Buscando…"
@@ -1043,25 +1043,25 @@ msgid "No games found. Try another name."
 msgstr "No se encontraron juegos. Probá con otro nombre."
 
 msgid "Loading covers…"
-msgstr "Cargando carátulas…"
+msgstr "Cargando portadas…"
 
 msgid "Could not load covers: {}"
-msgstr "No se pudieron cargar las carátulas: {}"
+msgstr "No se pudieron cargar las portadas: {}"
 
 msgid "Steam (official)"
 msgstr "Steam (oficial)"
 
 msgid "This game has no 600×900 covers on SteamGridDB."
-msgstr "Este juego no tiene carátulas de 600×900 en SteamGridDB."
+msgstr "Este juego no tiene portadas de 600×900 en SteamGridDB."
 
 msgid "Click a cover to use it."
-msgstr "Hacé clic en una carátula para usarla."
+msgstr "Hacé clic en una portada para usarla."
 
 msgid "Downloading…"
 msgstr "Descargando…"
 
 msgid "Could not download the cover: {}"
-msgstr "No se pudo descargar la carátula: {}"
+msgstr "No se pudo descargar la portada: {}"
 
 msgid "Wolf app (streams from the Local Cloud)"
 msgstr "App de Wolf (se transmite desde Local Cloud)"
@@ -1160,7 +1160,7 @@ msgid "The stream did not deliver a video frame."
 msgstr "La transmisión no mandó ningún cuadro de video."
 
 msgid "Choose a Cover Online"
-msgstr "Elegir carátula en internet"
+msgstr "Elegir portada en internet"
 
 msgid "Match the display"
 msgstr "Igual a la pantalla"
@@ -1603,3 +1603,31 @@ msgstr "Los juegos de Local Cloud necesitan su app de Wolf."
 #: cartridges/ui/home/panel.py:61
 msgid "Developer"
 msgstr "Desarrollador"
+
+#: cartridges/ui/cover_picker.py
+msgid "Official"
+msgstr "Oficial"
+
+#: cartridges/ui/cover_picker.py
+msgid "No SteamGridDB Key"
+msgstr "Falta la clave de SteamGridDB"
+
+#: cartridges/ui/cover_picker.py
+msgid "No Covers"
+msgstr "Sin portadas"
+
+#: cartridges/ui/cover_picker.py
+msgid "None of the covers of this game could be loaded."
+msgstr "No se pudo cargar ninguna portada de este juego."
+
+#: cartridges/ui/providers_page.py
+msgid "Turn On When Cartuchos Opens"
+msgstr "Encender al abrir Cartuchos"
+
+#: cartridges/ui/providers_page.py
+msgid "Ready by the time you choose a game"
+msgstr "El servidor va a estar listo cuando elijas un juego"
+
+#: cartridges/ui/providers_page.py
+msgid "Off: the server turns on when you play one of its games"
+msgstr "Desactivado: el servidor se enciende cuando jugás uno de sus juegos"

@@ -39,7 +39,9 @@ class HomeLabAgent(GObject.Object):
         self.proxy: Optional[Gio.DBusProxy] = None
         self.available = False
         self.last_error = ""
+        self._wake_pending = False
         shared.schema.connect("changed::homelab-agent", lambda *_: self.start())
+        self.connect("changed", lambda *_: self._wake_if_pending())
 
     @GObject.Signal(name="changed")
     def changed(self):  # type: ignore
@@ -147,6 +149,28 @@ class HomeLabAgent(GObject.Object):
 
     def power_off(self) -> None:
         self._call("PowerOff")
+
+    def wake_when_known(self, give_up_seconds: int = 30) -> None:
+        """Turn the server on as soon as the add-on says it is off. If it is
+        on, starting or turning off, nothing: it was already taken care of."""
+        self._wake_pending = True
+        GLib.timeout_add_seconds(give_up_seconds, self._give_up_waking)
+        self._wake_if_pending()
+
+    def _wake_if_pending(self) -> None:
+        if not self._wake_pending or not self.in_use:
+            return
+        state = self.state
+        if state == UNKNOWN:
+            return              # not known yet: the next "changed" says
+        self._wake_pending = False
+        if state in (OFFLINE, UNPLUGGED):
+            logging.info("Turning the Local Cloud on as Cartuchos opens")
+            self.wake()
+
+    def _give_up_waking(self) -> bool:
+        self._wake_pending = False
+        return GLib.SOURCE_REMOVE
 
     def wake_blocking(self) -> None:
         """From a worker thread: ask the add-on to turn the server on.

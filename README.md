@@ -68,8 +68,8 @@
   an optional session service (`io.github.alexisrocca.HomeLab` on D-Bus, part of the
   [home-lab](https://github.com/alexisrocca/home-lab) setup) knows whether the server is up,
   wakes it and says where Wolf is. When it's installed, the header shows the server's state,
-  and launching a game turns the server on first. Without it, Cartuchos streams to the server
-  you set in **Preferences → Providers**.
+  and launching a game turns the server on first (or, if you prefer, Cartuchos turns it on as
+  it opens). Without it, Cartuchos streams to the server you set in **Preferences → Providers**.
 - **GeForce NOW.** On Linux, importing reads the library that NVIDIA's app keeps on disk: every
   game in the store version you own, with its cover. Install `com.nvidia.geforcenow`, sign in and
   open your library there once. GeForce NOW ignores requests while it is open, so Cartuchos asks
