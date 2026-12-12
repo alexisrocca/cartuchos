@@ -1,106 +1,108 @@
-[circle-url]: https://circle.gnome.org
-[circle-image]: https://circle.gnome.org/assets/button/badge.svg
-[weblate-url]: https://hosted.weblate.org/engage/cartridges/
-[weblate-image]: https://hosted.weblate.org/widgets/cartridges/-/cartridges/svg-badge.svg
-[discord-url]: https://discord.gg/4KSFh3AmQR
-[discord-image]: https://img.shields.io/discord/1088155799299313754?color=%235865F2&label=discord&logo=discord&logoColor=%23FFFFFF&style=for-the-badge
-[flathub-url]: https://flathub.org/apps/page.kramo.Cartridges
-[flathub-image]: https://img.shields.io/flathub/v/page.kramo.Cartridges?logo=flathub&style=for-the-badge
-[installs-image]: https://img.shields.io/flathub/downloads/page.kramo.Cartridges?style=for-the-badge
-
-> [!IMPORTANT]
-> Please use [Codeberg](https://codeberg.org/kramo/cartridges) for issues and pull requests.
-> The GitHub repository is a [mirror](https://en.wikipedia.org/wiki/Mirror_site).
-
 <div align="center">
-  <img src="data/icons/hicolor/scalable/apps/page.kramo.Cartridges.svg" width="128" height="128">
+  <img src="data/icons/hicolor/scalable/apps/io.github.alexisrocca.Cartuchos.svg" width="128" height="128">
 
-  # Cartridges
+  # Cartuchos
 
-  A GTK4 + Libadwaita game launcher
+  **Your games, local or in the cloud.**
 
-  [![GNOME Circle][circle-image]][circle-url]
-  [![Translation Status][weblate-image]][weblate-url]
+  A fork of [Cartridges](https://codeberg.org/kramo/cartridges) by kramo, with its code fixed and
+  reorganized, a console-style interface, and games from your own server and GeForce NOW in the same
+  library.
 
-  [![Flathub][flathub-image]][flathub-url]
-  [![Discord][discord-image]][discord-url]
-  [![Installs][installs-image]][flathub-url]
+  [Download](https://github.com/alexisrocca/cartuchos-home-lab/releases/latest) ·
+  [What's new](#whats-new-compared-to-cartridges) ·
+  [Building](#building)
 
-  <img src="data/screenshots/1.png">
+  <img src="data/screenshots/1.png" alt="The Cartuchos carousel">
 </div>
-
-# The Project
-
-Cartridges is an easy-to-use, elegant game launcher written in Python using GTK4 and Libadwaita.
 
 ## Features
 
-- Manually adding and editing games
-- Importing games from various sources:
-  - Steam
-  - Lutris
-  - Heroic
-  - Bottles
-  - itch
-  - Legendary
-  - RetroArch
-  - Flatpak
-  - Desktop Entries
-- Filtering games by source
-- Searching and sorting by title, date added and last played
-- Hiding games
-- Automatically downloading cover art from [SteamGridDB](https://www.steamgriddb.com/)
-- Searching for games on various databases
-- Animated covers
-- A search provider for GNOME
+- **One library, three providers.** Every game shows where it plays:
+  - **This PC**: everything Cartridges imports — Steam, Lutris, Heroic, Bottles, itch, Legendary,
+    RetroArch, Flatpak and desktop entries — with no login, plus games you add by hand.
+  - **Home Lab** (local cloud): games streamed from your own server through
+    [Wolf](https://github.com/games-on-whales/wolf) and Hestia, a Moonlight client.
+  - **GeForce NOW** (NVIDIA's cloud): your cloud library, and **Play** opens the game directly.
+- **A console look.** A carousel of 3D cartridges over the blurred art of the selected game, a
+  shelf to jump between games and a grid with every cartridge. Dark throughout.
+- **Find games fast.** One library button filters by provider and by source, with how many
+  games each has. Search by name or developer (or just start typing), sort, and hide games.
+- **Keyboard and gamepad.** Arrows or the stick move through the carousel, Enter or A plays,
+  Escape or B goes back, and F11 toggles fullscreen.
+- **Cover art** from SteamGridDB, game lookups on IGDB, ProtonDB, PCGamingWiki, Lutris and
+  HowLongToBeat, and a GNOME search provider.
 
-For updates and questions, join our [Discord server][discord-url]!
+| | |
+|:---:|:---:|
+| <img src="data/screenshots/2.png" alt="Filtering by provider"> | <img src="data/screenshots/3.png" alt="Game details and stream settings"> |
+| Filter by provider and source | Details and per-game stream settings |
+| <img src="data/screenshots/4.png" alt="Grid of cartridges"> | <img src="data/screenshots/5.png" alt="Opening a Home Lab game"> |
+| Every cartridge in a grid | Opening a Home Lab game |
 
-## Donations
-I accept donations through [GitHub Sponsors](https://github.com/sponsors/kra-mo) and [Liberapay](https://liberapay.com/kramo).
+## What's new compared to Cartridges
 
-Thank you for your generosity! 💜
+**Fixed and reorganized code**
+- The single window class that did everything is now split up. A data-only game model and a
+  store that reports changes feed separate services for covers, launching, importing and the
+  library queries. The interface lives in its own `ui` package and receives those services
+  from the application instead of reaching for globals.
+- Covers are written atomically and old WebP covers are migrated. An import never removes games
+  when a source can't be read. Relative dates follow calendar days, and many smaller bugs are
+  fixed.
+- Linting (ruff) and a test suite (pytest) run in CI on every push.
 
-# Installation
+**Interface and experience**
+- The console-style home described above, with a provider badge on every cartridge, and a
+  header that groups everything into a few controls.
+- Launch screens that say what is happening, consistent dark styling, and full keyboard and
+  gamepad navigation.
 
-## Linux
+**Local cloud and GeForce NOW**
+- **Home Lab.** *+ → Import from Home Lab* reads your server's catalog over SSH (games, art and
+  launch settings) and keeps it in sync. Each game can have its own resolution, codec, FPS (or
+  "match the display"), bitrate, V-Sync, frame pacing, window mode and audio.
+- **The Home Lab add-on is optional.** Turning the server on and off is not the launcher's job:
+  an optional session service (`io.github.alexisrocca.HomeLab` on D-Bus, part of the
+  [Home Lab](https://github.com/alexisrocca/home-lab) setup) knows whether the server is up,
+  wakes it and says where Wolf is. When it's installed, the header shows the server's state,
+  and launching a game turns the server on first. Without it, Cartuchos streams to the server
+  you set in **Preferences → Providers**.
+- **GeForce NOW.** On Linux, importing reads the library that NVIDIA's app keeps on disk: every
+  game in the store version you own, with its cover. Install `com.nvidia.geforcenow`, sign in and
+  open your library there once. GeForce NOW ignores requests while it is open, so Cartuchos asks
+  before restarting it, because that ends a game you're playing in the cloud.
 
-The app is available on Flathub.
+## Installation
 
-<a href=https://flathub.org/apps/page.kramo.Cartridges><img alt='Download on Flathub' src='https://flathub.org/api/badge?svg&locale=en'/></a>
+**Linux:** download `Cartuchos-x86_64.flatpak` from the
+[latest release](https://github.com/alexisrocca/cartuchos-home-lab/releases/latest) and run
 
-## Windows
+```sh
+flatpak install --user Cartuchos-x86_64.flatpak
+```
 
-### From Releases
+Install the GNOME 51 runtime from Flathub if prompted. On first launch, Cartuchos copies your
+Cartridges library, and also the library of the old *Cartuchos Home Lab* app if it finds one. It
+leaves both untouched.
 
-1. Download the latest release from [GitHub Releases](https://github.com/kra-mo/cartridges/releases).
-2. Run the downloaded installer.
+**Windows:** run `Cartuchos Windows.exe` from the same release. That build is in English only,
+like Cartridges for Windows, and shares its library folder.
 
-Note: Windows might present you with a warning when trying to install the app. This is expected, just ignore the warning.
+## Building
 
-### Winget
+```sh
+flatpak run org.flatpak.Builder --user --install --force-clean build \
+  build-aux/flatpak/io.github.alexisrocca.Cartuchos.json
+```
 
-Install the latest release with the command: `winget install cartridges`.
+For development, `meson setup build -Dprofile=development && meson install -C build` builds a
+copy with its own app ID. Run the checks with `ruff check .` and `python3 -m pytest`.
 
-## macOS
+## Credits
 
-1. Download the latest release from [GitHub Releases](https://github.com/kra-mo/cartridges/releases).
-2. Move the app into your Applications folder.
-
-Note: macOS might tell you that the application could not be checked for malicious software or something similar. In this case, open System Settings > Privacy & Security, scroll down, find the warning about Cartridges and click "Open Anyway". More information can be found [here](https://support.apple.com/en-us/102445).
-
-## Building manually
-
-See [Building](https://codeberg.org/kramo/cartridges/src/branch/main/CONTRIBUTING.md#building).
-
-# Contributing
-
-See [CONTRIBUTING.md](https://codeberg.org/kramo/cartridges/src/branch/main/CONTRIBUTING.md).
-
-Thanks to [Weblate](https://weblate.org/) for hosting our translations!
-
-# Code of Conduct
-
-The project follows the [GNOME Code of Conduct](https://conduct.gnome.org/).
-
-See [CODE_OF_CONDUCT.md](https://codeberg.org/kramo/cartridges/src/branch/main/CODE_OF_CONDUCT.md).
+Cartuchos is built on [Cartridges](https://codeberg.org/kramo/cartridges) by
+[kramo](https://kramo.page) and its contributors — please support the original project. Like
+Cartridges, it is licensed under the [GPL-3.0-or-later](LICENSE) and follows the
+[GNOME Code of Conduct](https://conduct.gnome.org/). The screenshots use cover art from Steam
+for illustration.

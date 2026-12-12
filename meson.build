@@ -1,6 +1,6 @@
 project(
   'cartridges',
-  version: '2.13.1',
+  version: '2.13.1-8',
   meson_version: '>= 0.59.0',
   default_options: [
     'warning_level=2',
@@ -45,7 +45,6 @@ conf.set('APP_ID', app_id)
 conf.set('PREFIX', prefix)
 conf.set('VERSION', meson.project_version())
 conf.set('PROFILE', profile)
-conf.set('TIFF_COMPRESSION', get_option('tiff_compression'))
 conf.set('localedir', join_paths(get_option('prefix'), get_option('localedir')))
 conf.set('pkgdatadir', pkgdatadir)
 conf.set('libexecdir', libexecdir)

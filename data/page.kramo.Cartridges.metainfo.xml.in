@@ -4,18 +4,22 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Cartuchos</name>
-  <summary>Launch all your games</summary>
+  <summary>Your games, local or in the cloud</summary>
   <description>
-    <p>Cartridges is a simple game launcher for all of your games. It has support for importing games from Steam, Lutris, Heroic and more with no login necessary. You can sort and hide games or download cover art from SteamGridDB.</p>
+    <p>Cartuchos is a game launcher with a console look: a carousel of 3D cartridges for every game you have, wherever it runs.</p>
+    <ul>
+      <li>This PC: imports from Steam, Lutris, Heroic, Bottles, itch, Legendary, RetroArch, Flatpak and desktop entries, with no login</li>
+      <li>Home Lab: games streamed from your own server through Wolf, with per-game stream settings</li>
+      <li>GeForce NOW: your cloud library, opening each game directly</li>
+    </ul>
+    <p>Filter by where games play and where they came from, search, sort, hide games and download cover art from SteamGridDB. Keyboard and gamepad friendly.</p>
+    <p>Cartuchos is a fork of Cartridges by kramo.</p>
   </description>
-  <url type="homepage">https://apps.gnome.org/Cartridges/</url>
-  <url type="bugtracker">https://git.kramo.page/cartridges/issues</url>
-  <url type="translate">https://hosted.weblate.org/engage/cartridges/</url>
-  <url type="contact">https://www.kramo.page/about/</url>
-  <url type="vcs-browser">https://git.kramo.page/cartridges</url>
-  <url type="contribute">https://git.kramo.page/cartridges/blob/main/CONTRIBUTING.md</url>
-  <developer id="page.kramo">
-    <name translate="no">kramo</name>
+  <url type="homepage">https://github.com/alexisrocca/cartuchos-home-lab</url>
+  <url type="bugtracker">https://github.com/alexisrocca/cartuchos-home-lab/issues</url>
+  <url type="vcs-browser">https://github.com/alexisrocca/cartuchos-home-lab</url>
+  <developer id="io.github.alexisrocca">
+    <name translate="no">Alexis Rocca</name>
   </developer>
   <launchable type="desktop-id">@APP_ID@.desktop</launchable>
   <translation type="gettext">cartridges</translation>
@@ -33,24 +37,43 @@
   </requires>
   <screenshots>
     <screenshot type="default">
-      <image>https://codeberg.org/kramo/cartridges/raw/branch/main/data/screenshots/1.png</image>
-      <caption>Cartridges</caption>
+      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos-home-lab/home-lab/data/screenshots/1.png</image>
+      <caption>Carousel with the provider of each game</caption>
     </screenshot>
     <screenshot>
-      <image>https://codeberg.org/kramo/cartridges/raw/branch/main/data/screenshots/2.png</image>
-      <caption>Game Details</caption>
+      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos-home-lab/home-lab/data/screenshots/2.png</image>
+      <caption>Filter by provider and source</caption>
     </screenshot>
     <screenshot>
-      <image>https://codeberg.org/kramo/cartridges/raw/branch/main/data/screenshots/3.png</image>
-      <caption>Edit Game Details</caption>
+      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos-home-lab/home-lab/data/screenshots/3.png</image>
+      <caption>Game details and stream settings</caption>
     </screenshot>
     <screenshot>
-      <image>https://codeberg.org/kramo/cartridges/raw/branch/main/data/screenshots/4.png</image>
-      <caption>Preferences</caption>
+      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos-home-lab/home-lab/data/screenshots/4.png</image>
+      <caption>Every cartridge in a grid</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos-home-lab/home-lab/data/screenshots/5.png</image>
+      <caption>Opening a Home Lab game</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos-home-lab/home-lab/data/screenshots/6.png</image>
+      <caption>Preferences: Home Lab and GeForce NOW</caption>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.13.1-8" date="2026-12-12">
+      <description translate="no">
+        <p>One app for every game: This PC, the Home Lab (local cloud) and GeForce NOW.</p>
+        <ul>
+          <li>Providers: filter by where games play, with a badge on every cartridge</li>
+          <li>Home Lab games stream through Wolf; the optional Home Lab add-on turns the server on and off</li>
+          <li>A cleaner header, a dark look throughout and a new Providers page in Preferences</li>
+          <li>Rewritten internals: separate services, tests, and many fixes</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.13.1" date="2025-09-24">
       <description translate="no">
         <p>Updated for GNOME 49, using the new keyboard shortcuts dialog.</p>
