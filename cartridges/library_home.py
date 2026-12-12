@@ -409,6 +409,7 @@ class Shelf(Gtk.Widget):
         self.set_hexpand(True)
         selection.connect("selected", lambda *_: self._retarget())
         selection.connect("games-changed", lambda *_: self._reset())
+        selection.connect("moved", lambda *_: self.queue_draw())
         click = Gtk.GestureClick()
         click.connect("released", self._clicked)
         self.add_controller(click)
@@ -423,7 +424,7 @@ class Shelf(Gtk.Widget):
             return (size, size, -1, -1)
         count = max(1, len(self.selection.games))
         size = count * (self.CART + 20)
-        return (min(size, 200), size, -1, -1)
+        return (min(size, 200), min(size, 900), -1, -1)
 
     def _target(self, index: int) -> float:
         if index == self.selection.index:
@@ -453,18 +454,29 @@ class Shelf(Gtk.Widget):
         if not games:
             return
         gap = 20
+        step = self.CART + gap
+        width = self.get_width()
         total = len(games) * self.CART + (len(games) - 1) * gap
-        x0 = (self.get_width() - total) / 2
+        if total <= width:
+            x0 = (width - total) / 2
+        else:
+            # Más juegos que lugar: el estante corre para que el elegido
+            # quede en el centro, siguiendo al carrusel.
+            x0 = width / 2 - self.selection.position * step - self.CART / 2
+            total = width
         base_y = self.get_height() - 18
         height = self.CART * HEIGHT_RATIO
         # Brillo suave en el piso.
-        floor = rect(x0 - 40, base_y - 6, total + 80, 26)
-        snapshot.append_radial_gradient(floor, point(x0 + total / 2, base_y + 6), total / 2 + 40, 13, 0, 1,
+        floor_x = x0 if total < width else 0
+        floor = rect(floor_x - 40, base_y - 6, total + 80, 26)
+        snapshot.append_radial_gradient(floor, point(floor_x + total / 2, base_y + 6), total / 2 + 40, 13, 0, 1,
                                         stops((0, rgba(1, 1, 1, .08)), (1, rgba(1, 1, 1, 0))))
         self.hits = []
         for index, game in enumerate(games):
             lift = self.raise_by.get(index, 0.0)
-            cx = x0 + index * (self.CART + gap) + self.CART / 2
+            cx = x0 + index * step + self.CART / 2
+            if cx < -self.CART or cx > width + self.CART:
+                continue
             pose = Pose(origin_x=cx, origin_y=base_y - height / 2, width=self.CART, perspective=420,
                         y=-lift * 10, z=lift * 14, rot_y=-12 + lift * 6, rot_x=10 - lift * 4,
                         scale=1 + lift * 0.14, dim=0.4 * (1 - lift))

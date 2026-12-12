@@ -26,6 +26,7 @@ install_data(
     'cartridge_render.py',
     'library_home.py',
     'library_migration.py',
+    'geforce_now.py',
     configure_file(input: 'shared.py.in', output: 'shared.py', configuration: conf),
   ],
   install_dir: moduledir,

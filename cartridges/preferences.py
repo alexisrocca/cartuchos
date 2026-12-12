@@ -131,6 +131,14 @@ class CartridgesPreferences(Adw.PreferencesDialog):
         shared.schema.bind("fullscreen", fullscreen, "active", Gio.SettingsBindFlags.DEFAULT)
         self.behavior_group.add(fullscreen)
 
+        # GeForce NOW: otra fuente de importación, junto a las demás.
+        if platform.startswith("linux"):
+            geforcenow = Adw.SwitchRow(title="GeForce NOW",
+                                       subtitle=_("Games open directly in the cloud"))
+            geforcenow.add_prefix(Gtk.Image.new_from_icon_name("weather-overcast-symbolic"))
+            shared.schema.bind("geforcenow", geforcenow, "active", Gio.SettingsBindFlags.DEFAULT)
+            self.desktop_switch.get_ancestor(Adw.PreferencesGroup).add(geforcenow)
+
         # Make it so only one dialog can be open at a time
         self.__class__.is_open = True
         self.connect("closed", lambda *_: self.set_is_open(False))

@@ -1205,3 +1205,15 @@ msgstr "Buscar en…"
 
 msgid "Source"
 msgstr "Origen"
+
+msgid "Games open directly in the cloud"
+msgstr "Los juegos se abren directo en la nube"
+
+msgid "GeForce NOW Is Open"
+msgstr "GeForce NOW está abierto"
+
+msgid "To open {} directly, GeForce NOW has to restart. A game you are playing in the cloud will be closed."
+msgstr "Para abrir {} directo, GeForce NOW tiene que reiniciarse. Si estás jugando algo en la nube, se va a cerrar."
+
+msgid "Restart GeForce NOW"
+msgstr "Reiniciar GeForce NOW"

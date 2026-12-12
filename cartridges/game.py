@@ -24,7 +24,7 @@ from typing import Any, Optional
 
 from gi.repository import Adw, GObject, Gtk
 
-from cartridges import shared
+from cartridges import geforce_now, shared
 from cartridges.game_cover import GameCover
 from cartridges.utils.run_executable import run_executable
 
@@ -112,11 +112,38 @@ class Game(Gtk.Box):
         shared.win.toast_overlay.add_toast(toast)
 
     def launch(self) -> None:
+        # GeForce NOW abierto ignora el pedido de abrir un juego: hay que
+        # cerrarlo antes, y eso corta lo que se esté jugando en la nube.
+        if self.base_source == "geforcenow" and geforce_now.is_running():
+            self.confirm_geforce_now_restart()
+            return
+        self.run(self.executable)
+
+    def confirm_geforce_now_restart(self) -> None:
+        dialog = Adw.AlertDialog.new(
+            _("GeForce NOW Is Open"),
+            # The variable is the title of the game
+            _("To open {} directly, GeForce NOW has to restart. "
+              "A game you are playing in the cloud will be closed.").format(self.name),
+        )
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("restart", _("Restart GeForce NOW"))
+        dialog.set_response_appearance("restart", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("restart")
+        dialog.set_close_response("cancel")
+        dialog.connect(
+            "response",
+            lambda _dialog, response: response == "restart"
+            and self.run(f"{geforce_now.close_command()}; sleep 1; {self.executable}"),
+        )
+        dialog.present(shared.win)
+
+    def run(self, command: str) -> None:
         self.last_played = int(time())
         self.save()
         self.update()
 
-        run_executable(self.executable)
+        run_executable(command)
 
         if shared.schema.get_boolean("exit-after-launch"):
             self.app.quit()

@@ -23,6 +23,20 @@ every cartridge in a grid. Everything Cartridges does is still there:
 - Left and right move through the carousel, Enter plays, Escape goes back.
   F11 toggles fullscreen; **Preferences** can open the app in fullscreen.
 
+## GeForce NOW
+
+On Linux, **Import** also brings in the GeForce NOW library: every game of
+your account, in the store version you own, with its cover (Steam's for games
+on Steam, NVIDIA's banner for the rest). **Play** opens that game directly in
+the cloud, without going through the GeForce NOW menus.
+
+- Install NVIDIA's GeForce NOW app (`com.nvidia.geforcenow`), sign in and open
+  your library in it once: Cartuchos reads the list that app keeps on disk.
+  Import again after adding games there.
+- GeForce NOW ignores a game request while it is open, so Cartuchos offers to
+  restart it first. That closes a game you are playing in the cloud.
+- The source can be turned off in **Preferences → Import**.
+
 On first launch Cartuchos copies the library of the original Cartridges
 (Flatpak or native) if it finds one, and leaves the original untouched.
 

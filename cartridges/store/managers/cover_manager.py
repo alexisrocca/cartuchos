@@ -22,7 +22,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 import requests
-from gi.repository import GdkPixbuf, Gio
+from gi.repository import GdkPixbuf, Gio, GLib
+from PIL import Image
 from requests.exceptions import HTTPError, SSLError
 
 from cartridges import shared
@@ -101,6 +102,20 @@ class CoverManager(Manager):
             path.write_bytes(cover.content)
         return path
 
+    @staticmethod
+    def load_pixbuf(image_path: Path) -> GdkPixbuf.Pixbuf:
+        """The image as a pixbuf. Going through convert_cover's TIFF fails on
+        GNOME 49: its loader can't read WebP-compressed TIFFs, so whatever
+        GdkPixbuf can't open directly goes through a plain PNG instead."""
+        try:
+            return GdkPixbuf.Pixbuf.new_from_file(str(image_path))
+        except GLib.Error:
+            pass
+        with Image.open(image_path) as image:
+            png = Path(Gio.File.new_tmp("XXXXXX.png")[0].get_path())
+            image.convert("RGBA").save(png)
+        return GdkPixbuf.Pixbuf.new_from_file(str(png))
+
     def is_stretchable(self, source_size: ImageSize, cover_size: ImageSize) -> bool:
         is_taller = source_size.aspect_ratio < cover_size.aspect_ratio
         if is_taller:
@@ -128,9 +143,7 @@ class CoverManager(Manager):
         """
 
         # Load source image
-        source = GdkPixbuf.Pixbuf.new_from_file(
-            str(convert_cover(image_path, resize=False))
-        )
+        source = self.load_pixbuf(image_path)
         source_size = ImageSize(source.get_width(), source.get_height())
         cover_size = ImageSize._make(shared.image_size)
 

@@ -84,6 +84,9 @@
     <key name="desktop" type="b">
       <default>true</default>
     </key>
+    <key name="geforcenow" type="b">
+      <default>true</default>
+    </key>
     <key name="flatpak" type="b">
       <default>true</default>
     </key>

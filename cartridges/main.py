@@ -40,6 +40,7 @@ from cartridges.details_dialog import DetailsDialog
 from cartridges.game import Game
 from cartridges.importer.bottles_source import BottlesSource
 from cartridges.importer.desktop_source import DesktopSource
+from cartridges.importer.geforcenow_source import GeforcenowSource
 from cartridges.importer.flatpak_source import FlatpakSource
 from cartridges.importer.heroic_source import HeroicSource
 from cartridges.importer.importer import Importer  # yo dawg
@@ -380,6 +381,9 @@ class CartridgesApplication(Adw.Application):
 
         if shared.schema.get_boolean("retroarch"):
             shared.importer.add_source(RetroarchSource())
+
+        if shared.schema.get_boolean("geforcenow"):
+            shared.importer.add_source(GeforcenowSource())
 
         shared.importer.run()
 
