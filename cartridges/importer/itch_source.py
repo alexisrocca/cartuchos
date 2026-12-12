@@ -58,7 +58,7 @@ class ItchSourceIterable(SourceIterable):
         # Create games from the db results
         for row in cursor:
             values = {
-                "added": shared.import_time,
+                "added": self.source.import_time,
                 "source": self.source.source_id,
                 "name": row[1],
                 "game_id": self.source.game_id_format.format(game_id=row[0]),
@@ -81,7 +81,7 @@ class ItchSource(URLExecutableSource):
     name = _("itch")
     iterable_class = ItchSourceIterable
     url_format = "itch://caves/{cave_id}/launch"
-    available_on = {"linux", "win32", "darwin"}
+    available_on = frozenset({"linux", "win32", "darwin"})
 
     locations: ItchLocations
 

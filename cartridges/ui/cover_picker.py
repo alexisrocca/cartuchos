@@ -3,30 +3,18 @@ cover instead of taking the first automatic match."""
 
 import logging
 import tempfile
-from threading import Thread
-from typing import Any, Callable, Optional
+from typing import Callable, Optional
 
 import requests
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
 from cartridges import shared
+from cartridges.utils.steam import STEAM_COVER_URL
+from cartridges.utils.tasks import run_async
 
 API = "https://www.steamgriddb.com/api/v2/"
-STEAM_COVER = "https://cdn.cloudflare.steamstatic.com/steam/apps/{}/library_600x900_2x.jpg"
-STEAM_COVER_SMALL = "https://cdn.cloudflare.steamstatic.com/steam/apps/{}/library_600x900.jpg"
-
-
-def run_async(work: Callable[[], Any], done: Callable[[Any, Optional[Exception]], None]) -> None:
-    """Run work() in a thread and call done(result, error) on the main loop."""
-
-    def target() -> None:
-        try:
-            result, error = work(), None
-        except Exception as exc:  # pylint: disable=broad-exception-caught
-            result, error = None, exc
-        GLib.idle_add(done, result, error)
-
-    Thread(target=target, daemon=True).start()
+STEAM_COVER = STEAM_COVER_URL
+STEAM_COVER_SMALL = STEAM_COVER_URL.replace("_2x.jpg", ".jpg")
 
 
 class CoverPicker(Adw.Dialog):

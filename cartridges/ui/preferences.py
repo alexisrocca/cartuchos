@@ -31,19 +31,15 @@ from gi.repository import Adw, Gio, GLib, Gtk
 from cartridges import shared
 from cartridges.errors.friendly_error import FriendlyError
 from cartridges.game import Game
-from cartridges.importer.bottles_source import BottlesSource
+from cartridges.homelab.agent import HomeLabAgent
+from cartridges.importer import registry
 from cartridges.importer.desktop_source import DesktopSource
-from cartridges.importer.flatpak_source import FlatpakSource
-from cartridges.importer.heroic_source import HeroicSource
-from cartridges.importer.itch_source import ItchSource
-from cartridges.importer.legendary_source import LegendarySource
 from cartridges.importer.location import UnresolvableLocationError
-from cartridges.importer.lutris_source import LutrisSource
-from cartridges.importer.retroarch_source import RetroarchSource
 from cartridges.importer.source import Source
-from cartridges.importer.steam_source import SteamSource
 from cartridges.store.managers.sgdb_manager import SgdbManager
-from cartridges.utils.create_dialog import create_dialog
+from cartridges.store.store import Store
+from cartridges.ui.dialogs import create_dialog
+from cartridges.ui.providers_page import ProvidersPage
 
 
 @Gtk.Template(resource_path=shared.PREFIX + "/gtk/preferences.ui")
@@ -58,7 +54,6 @@ class CartridgesPreferences(Adw.PreferencesDialog):
     sources_group: Adw.PreferencesGroup = Gtk.Template.Child()
 
     exit_after_launch_switch: Adw.SwitchRow = Gtk.Template.Child()
-    cover_launches_game_switch: Adw.SwitchRow = Gtk.Template.Child()
     high_quality_images_switch: Adw.SwitchRow = Gtk.Template.Child()
 
     auto_import_switch: Adw.SwitchRow = Gtk.Template.Child()
@@ -120,24 +115,20 @@ class CartridgesPreferences(Adw.PreferencesDialog):
     remove_all_games_button_row = Gtk.Template.Child()
     reset_button_row = Gtk.Template.Child()
 
-    removed_games: set[Game] = set()
-    warning_menu_buttons: dict = {}
-
+    # Only one dialog at a time
     is_open = False
 
-    def __init__(self, **kwargs: Any) -> None:
+    def __init__(self, store: Store, agent: HomeLabAgent, **kwargs: Any) -> None:
         super().__init__(**kwargs)
+        self.store = store
+        self.removed_games: set[Game] = set()
+        self.warning_menu_buttons: dict = {}
         fullscreen = Adw.SwitchRow(title=_("Open Cartridges in fullscreen"))
         shared.schema.bind("fullscreen", fullscreen, "active", Gio.SettingsBindFlags.DEFAULT)
         self.behavior_group.add(fullscreen)
 
-        # GeForce NOW: otra fuente de importación, junto a las demás.
-        if platform.startswith("linux"):
-            geforcenow = Adw.SwitchRow(title="GeForce NOW",
-                                       subtitle=_("Games open directly in the cloud"))
-            geforcenow.add_prefix(Gtk.Image.new_from_icon_name("weather-overcast-symbolic"))
-            shared.schema.bind("geforcenow", geforcenow, "active", Gio.SettingsBindFlags.DEFAULT)
-            self.desktop_switch.get_ancestor(Adw.PreferencesGroup).add(geforcenow)
+        # Where games play besides this PC: the Home Lab and GeForce NOW
+        self.add(ProvidersPage(agent))
 
         # Make it so only one dialog can be open at a time
         self.__class__.is_open = True
@@ -167,17 +158,11 @@ class CartridgesPreferences(Adw.PreferencesDialog):
             self.reset_button_row.connect("activated", self.reset_app)
 
         # Sources settings
-        for source_class in (
-            BottlesSource,
-            FlatpakSource,
-            HeroicSource,
-            ItchSource,
-            LegendarySource,
-            LutrisSource,
-            RetroarchSource,
-            SteamSource,
-        ):
+        # Desktop and GeForce NOW have their own rows: they need no locations
+        for source_class in registry.SOURCES:
             source = source_class()
+            if not hasattr(self, f"{source.source_id}_expander_row"):
+                continue
             if not source.is_available:
                 expander_row = getattr(self, f"{source.source_id}_expander_row")
                 expander_row.set_visible(False)
@@ -205,8 +190,11 @@ class CartridgesPreferences(Adw.PreferencesDialog):
 
         def update_sgdb(*_args: Any) -> None:
             counter = 0
-            games_len = len(shared.store)
-            sgdb_manager = shared.store.managers[SgdbManager]
+            games = [game for game in self.store if game.in_library]
+            games_len = len(games)
+            if not games_len:
+                return
+            sgdb_manager = self.store.managers[SgdbManager]
             sgdb_manager.reset_cancellable()
 
             self.sgdb_spinner.set_visible(True)
@@ -228,7 +216,7 @@ class CartridgesPreferences(Adw.PreferencesDialog):
                         create_dialog(self, error.title, error.subtitle)
                         break
 
-                for game in shared.store:
+                for game in games:
                     game.update()
 
                 toast = Adw.Toast.new(_("Covers updated"))
@@ -239,7 +227,7 @@ class CartridgesPreferences(Adw.PreferencesDialog):
                 self.sgdb_spinner.set_visible(False)
                 self.sgdb_stack.set_visible_child(self.sgdb_fetch_button)
 
-            for game in shared.store:
+            for game in games:
                 sgdb_manager.process_game(game, {}, update_cover_callback)
 
         self.sgdb_fetch_button.connect("clicked", update_sgdb)
@@ -248,7 +236,6 @@ class CartridgesPreferences(Adw.PreferencesDialog):
         self.bind_switches(
             {
                 "exit-after-launch",
-                "cover-launches-game",
                 "high-quality-images",
                 "auto-import",
                 "remove-missing",
@@ -293,38 +280,25 @@ class CartridgesPreferences(Adw.PreferencesDialog):
     def choose_folder(
         self, _widget: Any, callback: Callable, callback_data: Optional[str] = None
     ) -> None:
-        self.file_chooser.select_folder(shared.win, None, callback, callback_data)
+        self.file_chooser.select_folder(self.get_root(), None, callback, callback_data)
 
     def undo_remove_all(self, *_args: Any) -> bool:
-        shared.win.get_application().state = shared.AppState.UNDO_REMOVE_ALL_GAMES
         for game in self.removed_games:
             game.removed = False
             game.save()
             game.update()
-
         self.removed_games = set()
         self.toast.dismiss()
-        shared.win.get_application().state = shared.AppState.DEFAULT
-        shared.win.create_source_rows()
-
         return True
 
     def remove_all_games(self, *_args: Any) -> None:
-        shared.win.get_application().state = shared.AppState.REMOVE_ALL_GAMES
-        shared.win.row_selected(None, shared.win.all_games_row_box.get_parent())
-        for game in shared.store:
+        for game in self.store:
             if not game.removed:
                 self.removed_games.add(game)
                 game.removed = True
                 game.save()
                 game.update()
-
-        if shared.win.navigation_view.get_visible_page() == shared.win.details_page:
-            shared.win.navigation_view.pop()
-
         self.add_toast(self.toast)
-        shared.win.get_application().state = shared.AppState.DEFAULT
-        shared.win.create_source_rows()
 
     def reset_app(self, *_args: Any) -> None:
         rmtree(shared.data_dir / "cartridges", True)
@@ -342,7 +316,7 @@ class CartridgesPreferences(Adw.PreferencesDialog):
         ).list_keys():
             shared.state_schema.reset(key)
 
-        shared.win.get_application().quit()
+        Gio.Application.get_default().quit()
 
     def update_source_action_row_paths(self, source: Source) -> None:
         """Set the dir subtitle for a source's action rows"""

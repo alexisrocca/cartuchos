@@ -51,7 +51,13 @@ class SteamAPIManager(AsyncManager):
         # Get online metadata
         try:
             online_data = self.steam_api_helper.get_api_data(appid=appid)
-        except (SteamNotAGameError, SteamGameNotFoundError):
+        except SteamNotAGameError:
+            # Tools, soundtracks, runtimes: not games
             game.update_values({"blacklisted": True})
+        except SteamGameNotFoundError:
+            # Pulled from the store (The Legend of Korra…) but still installed
+            # and playable: keep it, just without online data.
+            pass
         else:
-            game.update_values(online_data)
+            if online_data.get("developer"):
+                game.update_values(online_data)

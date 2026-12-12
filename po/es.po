@@ -692,8 +692,6 @@ msgstr "Verifique su clave API en las preferencias"
 #~ msgid "Cache Location"
 #~ msgstr "Ruta de la caché"
 
-#~ msgid "Library"
-#~ msgstr "Biblioteca"
 
 #~ msgid "Show preferences"
 #~ msgstr "Mostrar preferencias"
@@ -1209,6 +1207,12 @@ msgstr "Origen"
 msgid "Games open directly in the cloud"
 msgstr "Los juegos se abren directo en la nube"
 
+msgid "Close When the Game Ends"
+msgstr "Cerrar al terminar el juego"
+
+msgid "Go back to Cartridges after playing"
+msgstr "Volver a Cartuchos después de jugar"
+
 msgid "GeForce NOW Is Open"
 msgstr "GeForce NOW está abierto"
 
@@ -1217,3 +1221,280 @@ msgstr "Para abrir {} directo, GeForce NOW tiene que reiniciarse. Si estás juga
 
 msgid "Restart GeForce NOW"
 msgstr "Reiniciar GeForce NOW"
+
+msgid "Library"
+msgstr "Biblioteca"
+
+msgid "Previous and Next Game"
+msgstr "Juego anterior y siguiente"
+
+msgid "First and Last Game"
+msgstr "Primer y último juego"
+
+msgid "Jump Five Games"
+msgstr "Saltar cinco juegos"
+
+msgid "Couldn't Use the Image"
+msgstr "No se pudo usar la imagen"
+
+msgid "The file is not an image Cartridges can read."
+msgstr "El archivo no es una imagen que Cartuchos pueda leer."
+
+#: cartridges/main.py:254
+#, python-brace-format
+msgid "{} game in the Home Lab"
+msgid_plural "{} games in the Home Lab"
+msgstr[0] "{} juego en el Home Lab"
+msgstr[1] "{} juegos en el Home Lab"
+
+#: cartridges/providers.py:33
+msgid "This PC"
+msgstr "Esta PC"
+
+#: cartridges/providers.py:33
+msgid "Installed on this computer"
+msgstr "Instalado en esta computadora"
+
+#: cartridges/providers.py:34
+msgid "Local cloud, streamed from your server"
+msgstr "Nube local, transmitido desde tu servidor"
+
+#: cartridges/providers.py:36
+msgid "GeForce NOW"
+msgstr "GeForce NOW"
+
+#: cartridges/providers.py:36
+msgid "NVIDIA's cloud"
+msgstr "La nube de NVIDIA"
+
+#: cartridges/homelab/agent.py:155
+msgid "The Home Lab add-on is not available."
+msgstr "El complemento del Home Lab no está disponible."
+
+#: cartridges/homelab/service.py:60
+msgid "Another Home Lab launch is in progress."
+msgstr "Ya se está abriendo otro juego del Home Lab."
+
+#: cartridges/homelab/service.py:91
+msgid "The connection ended before the game showed up."
+msgstr "La conexión terminó antes de que apareciera el juego."
+
+#: cartridges/homelab/stages.py:12
+msgid "Turning the Home Lab on"
+msgstr "Encendiendo el Home Lab"
+
+#: cartridges/homelab/stages.py:12
+msgid "It can take a minute or two."
+msgstr "Puede tardar uno o dos minutos."
+
+#: cartridges/homelab/stages.py:13
+msgid "Waiting for the Home Lab to start"
+msgstr "Esperando el arranque"
+
+#: cartridges/homelab/stages.py:14
+msgid "It takes about a minute to boot and open Wolf."
+msgstr "El Home Lab tarda cerca de un minuto en arrancar y abrir Wolf."
+
+#: cartridges/homelab/stages.py:15
+msgid "Preparing the session"
+msgstr "Preparando la sesión"
+
+#: cartridges/homelab/stages.py:15
+msgid "Wolf is opening the game on a virtual screen."
+msgstr "Wolf está abriendo el juego en una pantalla virtual."
+
+#: cartridges/homelab/stages.py:16
+msgid "Connecting the stream"
+msgstr "Conectando la transmisión"
+
+#: cartridges/homelab/stages.py:16
+msgid "Setting up video and audio."
+msgstr "Estableciendo la conexión de video y audio."
+
+#: cartridges/homelab/stages.py:17
+msgid "Waiting for the game"
+msgstr "Esperando el juego"
+
+#: cartridges/homelab/stages.py:17
+msgid "Sound will start when the game appears."
+msgstr "El sonido se activará cuando aparezca el juego."
+
+#: cartridges/homelab/stages.py:18
+msgid "Processing shaders"
+msgstr "Procesando sombreadores"
+
+#: cartridges/homelab/stages.py:18
+msgid "Steam is preparing the game's graphics cache."
+msgstr "Steam está preparando la caché gráfica del juego."
+
+#: cartridges/homelab/stages.py:19
+msgid "Sign in to the launcher"
+msgstr "Iniciar sesión en el launcher"
+
+#: cartridges/homelab/stages.py:19
+msgid "Finish signing in on the window that opens."
+msgstr "Completá el inicio de sesión en la ventana que se abrirá."
+
+#: cartridges/homelab/stages.py:20
+msgid "Opening the stream"
+msgstr "Abriendo la transmisión"
+
+#: cartridges/homelab/stages.py:20
+msgid "The session is ready to show."
+msgstr "La sesión está lista para mostrarse."
+
+#: cartridges/homelab/stream.py:68
+msgid ""
+"Set up the Home Lab in Preferences → Providers, or install the Home Lab add-"
+"on."
+msgstr "Configurá el Home Lab en Preferencias → Proveedores, o instalá el complemento del Home Lab."
+
+#: cartridges/homelab/stream.py:89
+msgid ""
+"The Home Lab is off. Turn it on, or install the Home Lab add-on so Cartuchos "
+"can do it."
+msgstr "El Home Lab está apagado. Encendelo, o instalá el complemento del Home Lab para que Cartuchos pueda hacerlo."
+
+#: cartridges/ui/details_dialog.py:173
+msgid "Leave the Wolf app empty for games on this PC"
+msgstr "Dejá vacía la app de Wolf para los juegos de esta PC"
+
+#: cartridges/ui/details_dialog.py:174
+msgid "Wolf App"
+msgstr "App de Wolf"
+
+#: cartridges/ui/details_dialog.py:175
+msgid "Steam Game ID (Optional)"
+msgstr "ID del juego en Steam (opcional)"
+
+#: cartridges/ui/details_dialog.py:177
+msgid "Relative Mouse"
+msgstr "Mouse relativo"
+
+#: cartridges/ui/providers_page.py:24
+msgid "Providers"
+msgstr "Proveedores"
+
+#: cartridges/ui/providers_page.py:39
+msgid "Use the Home Lab Add-on"
+msgstr "Usar el complemento del Home Lab"
+
+#: cartridges/ui/providers_page.py:44
+msgid "Server"
+msgstr "Servidor"
+
+#: cartridges/ui/providers_page.py:45 cartridges/ui/providers_page.py:76
+msgid "Where Wolf is, when the add-on doesn't say it"
+msgstr "Dónde está Wolf, cuando el complemento no lo dice"
+
+#: cartridges/ui/providers_page.py:47
+msgid "Address"
+msgstr "Dirección"
+
+#: cartridges/ui/providers_page.py:48
+msgid "SSH Destination"
+msgstr "Destino SSH"
+
+#: cartridges/ui/providers_page.py:49
+msgid "Streaming Client"
+msgstr "Cliente de transmisión"
+
+#: cartridges/ui/providers_page.py:50
+msgid "Readiness Check"
+msgstr "Comprobación de juego listo"
+
+#: cartridges/ui/providers_page.py:55
+msgid "Port"
+msgstr "Puerto"
+
+#: cartridges/ui/providers_page.py:68
+msgid "Turns the server on and says where it is"
+msgstr "Enciende el servidor y dice dónde está"
+
+#: cartridges/ui/providers_page.py:70
+msgid ""
+"Not installed: games stream to the server set below, which you turn on "
+"yourself"
+msgstr "No está instalado: los juegos se transmiten desde el servidor de abajo, que encendés vos"
+
+#: cartridges/ui/providers_page.py:72
+msgid "Off: games stream to the server set below, which you turn on yourself"
+msgstr "Desactivado: los juegos se transmiten desde el servidor de abajo, que encendés vos"
+
+#. What the add-on says wins: the manual settings are only its fallback
+#: cartridges/ui/providers_page.py:75
+msgid "Set by the add-on"
+msgstr "Lo indica el complemento"
+
+#: cartridges/ui/providers_page.py:81
+msgid "Defaults for Home Lab games; each game can have its own"
+msgstr "Valores por omisión de los juegos del Home Lab; cada juego puede tener los suyos"
+
+#: cartridges/ui/providers_page.py:105
+msgid "Import the Cloud Library"
+msgstr "Importar la biblioteca de la nube"
+
+#: cartridges/ui/home/panel.py:38
+msgid "Plays on"
+msgstr "Se juega en"
+
+#: cartridges/ui/home/server_status.py:38
+msgid "Turn On"
+msgstr "Encender"
+
+#: cartridges/ui/home/server_status.py:44
+#, python-brace-format
+msgid "Home Lab: {}"
+msgstr "Home Lab: {}"
+
+#: cartridges/ui/home/stream_settings.py:27
+msgid "Frames per second = refresh rate of the screen"
+msgstr "Cuadros por segundo = frecuencia de la pantalla"
+
+#: cartridges/ui/home/library_filter.py
+msgid "Filter the Library"
+msgstr "Filtrar la biblioteca"
+
+#: cartridges/ui/home/library_filter.py
+msgid "Plays On"
+msgstr "Se juega en"
+
+#: cartridges/ui/home/library_filter.py
+msgid "All Sources"
+msgstr "Todos los orígenes"
+
+#: cartridges/ui/home/server_status.py
+msgid "On"
+msgstr "Encendido"
+
+#: cartridges/ui/home/server_status.py
+msgid "Off"
+msgstr "Apagado"
+
+#: cartridges/ui/home/server_status.py
+msgid "No power"
+msgstr "Sin corriente"
+
+#: cartridges/ui/home/server_status.py
+msgid "Starting…"
+msgstr "Arrancando…"
+
+#: cartridges/ui/home/server_status.py
+msgid "Turning on…"
+msgstr "Encendiendo…"
+
+#: cartridges/ui/home/server_status.py
+msgid "Turning off…"
+msgstr "Apagando…"
+
+#: cartridges/ui/home/server_status.py
+msgid "Turn Off"
+msgstr "Apagar"
+
+#: cartridges/ui/home/server_status.py
+msgid "Turn Off the Home Lab?"
+msgstr "¿Apagar el Home Lab?"
+
+#: cartridges/ui/home/server_status.py
+msgid "Games streaming from it will close."
+msgstr "Se van a cerrar los juegos que se estén transmitiendo desde él."

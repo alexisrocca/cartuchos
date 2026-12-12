@@ -3,13 +3,24 @@
 
   <schema id="@APP_ID@" path="@PREFIX@/">
     <key name="fullscreen" type="b"><default>false</default></key>
+
+    <!-- Home Lab: games streamed from a Wolf server. Power and connection come
+         from the Home Lab add-on (a D-Bus service) when it is installed and
+         homelab-agent is on; otherwise from the remote-* keys. -->
+    <key name="homelab-agent" type="b"><default>true</default></key>
+    <key name="remote-host" type="s"><default>''</default></key>
+    <key name="remote-port" type="i"><default>47989</default></key>
+    <key name="remote-client" type="s"><default>'hestia-gnome'</default></key>
+    <key name="remote-ssh-host" type="s"><default>''</default></key>
+    <key name="remote-readiness-check" type="s"><default>''</default></key>
+    <!-- Stream defaults; each game can have its own -->
+    <key name="remote-resolution" type="s"><default>'1080'</default></key>
+    <key name="remote-codec" type="s"><default>'HEVC'</default></key>
+    <key name="remote-bitrate" type="i"><default>28000</default></key>
     <key name="auto-import" type="b">
         <default>false</default>
     </key>
     <key name="exit-after-launch" type="b">
-      <default>false</default>
-    </key>
-    <key name="cover-launches-game" type="b">
       <default>false</default>
     </key>
     <key name="high-quality-images" type="b">
@@ -29,9 +40,6 @@
     </key>
     <key name="lutris-location" type="s">
       <default>"~/.var/app/net.lutris.Lutris/data/lutris/"</default>
-    </key>
-    <key name="lutris-cache-location" type="s">
-      <default>"~/.var/app/net.lutris.Lutris/cache/lutris"</default>
     </key>
     <key name="lutris-import-steam" type="b">
       <default>false</default>
@@ -87,6 +95,9 @@
     <key name="geforcenow" type="b">
       <default>true</default>
     </key>
+    <key name="geforcenow-close" type="b">
+      <default>true</default>
+    </key>
     <key name="flatpak" type="b">
       <default>true</default>
     </key>
@@ -111,12 +122,13 @@
     <key name="sgdb-animated" type="b">
       <default>false</default>
     </key>
-    <key name="library-rows" type="u">
-      <default>0</default>
-    </key>
   </schema>
 
   <schema id="@APP_ID@.State" path="@PREFIX@/State/">
+    <!-- The provider the library shows: all, local, homelab or geforcenow -->
+    <key name="provider" type="s">
+      <default>'all'</default>
+    </key>
     <key name="width" type="i">
       <default>1170</default>
     </key>
@@ -135,9 +147,6 @@
         <choice value="last_played" />
       </choices>
       <default>"last_played"</default>
-    </key>
-    <key name="show-sidebar" type="b">
-      <default>false</default>
     </key>
     <key name="steam-limiter-tokens-history" type="s">
       <default>"[]"</default>

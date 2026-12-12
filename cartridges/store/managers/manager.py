@@ -41,7 +41,7 @@ class Manager(ErrorProducer):
 
     retryable_on: Container[type[Exception]] = tuple()
     continue_on: Container[type[Exception]] = tuple()
-    signals: Container[type[str]] = set()
+    signals: frozenset[str] = frozenset()
     retry_delay: int = 3
     max_tries: int = 3
 
@@ -107,7 +107,7 @@ class Manager(ErrorProducer):
         def try_manager_logic() -> None:
             try:
                 self.main(game, additional_data)
-            except Exception as error:  # pylint: disable=broad-exception-caught
+            except Exception as error:  # noqa: BLE001  # pylint: disable=broad-exception-caught
                 handle_error(error)
 
         try_manager_logic()

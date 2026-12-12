@@ -18,28 +18,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from pathlib import Path
-from typing import Optional
 
 from gi.repository import Gio
-
-from cartridges.importer.importer import Importer
-from cartridges.store.store import Store
-from cartridges.window import CartridgesWindow
-
-
-class AppState:
-    DEFAULT: int
-    LOAD_FROM_DISK: int
-    IMPORT: int
-    REMOVE_ALL_GAMES: int
-    UNDO_REMOVE_ALL_GAMES: int
-
 
 APP_ID: str
 VERSION: str
 PREFIX: str
 PROFILE: str
-TIFF_COMPRESSION: str
 SPEC_VERSION: float
 
 schema: Gio.Settings
@@ -67,12 +52,4 @@ programfiles32_dir: Path
 
 app_support_dir: Path
 
-
-scale_factor: int
-image_size: int
-
-win: Optional[CartridgesWindow]
-importer: Optional[Importer]
-import_time: Optional[int]
-store = Optional[Store]
 log_files: list[Path]

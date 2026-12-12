@@ -99,7 +99,7 @@ class SubSourceIterable(Iterable):
         # Build game
         values = {
             "source": f"{self.source.source_id}_{self.service}",
-            "added": shared.import_time,
+            "added": self.source.import_time,
             "name": entry["title"],
             "developer": entry.get("developer", None),
             "game_id": self.source.game_id_format.format(
@@ -112,10 +112,11 @@ class SubSourceIterable(Iterable):
 
         # Get the image path from the Heroic cache
         # Filenames are derived from the URL that Heroic used to get the file
-        uri: str = entry["art_square"] + self.image_uri_params
-        digest = sha256(uri.encode()).hexdigest()
-        image_path = self.source.locations.config.root / "images-cache" / digest
-        additional_data = {"local_image_path": image_path}
+        # Sideloaded and Amazon games may have no art at all (#213)
+        additional_data = {}
+        if art := entry.get("art_square"):
+            digest = sha256((art + self.image_uri_params).encode()).hexdigest()
+            additional_data["local_image_path"] = self.source.locations.config.root / "images-cache" / digest
 
         return (game, additional_data)
 
@@ -136,11 +137,12 @@ class SubSourceIterable(Iterable):
         for entry in iterator:
             try:
                 yield self.process_library_entry(entry)
-            except KeyError as error:
+            except (KeyError, TypeError, AttributeError) as error:
+                # One odd entry must not stop the rest of the library
                 logging.warning(
                     "Skipped invalid %s game %s",
                     self.name,
-                    entry.get("app_name", "UNKNOWN"),
+                    entry.get("app_name", "UNKNOWN") if isinstance(entry, dict) else entry,
                     exc_info=error,
                 )
                 continue
@@ -291,16 +293,16 @@ class NileIterable(StoreSubSourceIterable):
 class HeroicSourceIterable(SourceIterable):
     source: "HeroicSource"
 
-    hidden_app_names: set[str] = set()
+    def __init__(self, source) -> None:
+        super().__init__(source)
+        self.hidden_app_names: set[str] = set()
 
     def is_hidden(self, app_name: str) -> bool:
         return app_name in self.hidden_app_names
 
     def get_hidden_app_names(self) -> set[str]:
-        """Get the hidden app names from store/config.json
-
-        :raises InvalidStoreFileError: if the store is invalid for some reason
-        """
+        """Get the hidden app names from store/config.json. Without a readable
+        store file nothing is hidden: the games are imported anyway."""
 
         try:
             store = path_json_load(self.source.locations.config["store_config.json"])
@@ -311,9 +313,9 @@ class HeroicSourceIterable(SourceIterable):
             }
         except KeyError:
             logging.warning('No ["games"]["hidden"] key in Heroic store file')
-        except (OSError, JSONDecodeError, TypeError) as error:
-            logging.error("Invalid Heroic store file", exc_info=error)
-            raise InvalidStoreFileError() from error
+        except (OSError, JSONDecodeError, TypeError, AttributeError) as error:
+            logging.warning("Invalid Heroic store file, no game is hidden", exc_info=error)
+        return self.hidden_app_names
 
     def __iter__(self):
         """Generator method producing games from all the Heroic sub-sources"""
@@ -355,7 +357,7 @@ class HeroicSource(URLExecutableSource):
     name = _("Heroic")
     iterable_class = HeroicSourceIterable
     url_format = "heroic://launch/{runner}/{app_name}"
-    available_on = {"linux", "win32", "darwin"}
+    available_on = frozenset({"linux", "win32", "darwin"})
 
     locations: HeroicLocations
 

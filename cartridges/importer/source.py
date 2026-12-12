@@ -54,8 +54,10 @@ class Source(Iterable):
     source_id: str
     name: str
     variant: Optional[str] = None
-    available_on: set[str] = set()
+    available_on: frozenset[str] = frozenset()
     iterable_class: type[SourceIterable]
+    # When the import that reads the source started: the "added" date of games
+    import_time: int = 0
 
     # NOTE: Locations must be set at __init__ time, not in the class definition.
     # They must not be shared between source instances.

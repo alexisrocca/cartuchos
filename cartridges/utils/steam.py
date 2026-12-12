@@ -31,6 +31,10 @@ from cartridges import shared
 from cartridges.utils.rate_limiter import RateLimiter
 
 
+# Steam's own portrait cover of any app, on its servers
+STEAM_COVER_URL = "https://shared.steamstatic.com/store_item_assets/steam/apps/{}/library_600x900_2x.jpg"
+
+
 class SteamError(Exception):
     pass
 
@@ -102,16 +106,28 @@ class SteamFileHelper:
         data = {}
 
         for key in SteamManifestData.__required_keys__:  # pylint: disable=no-member
-            regex = f'"{key}"\\s+"(.*)"\n'
+            # Values end at their closing quote: Windows files end lines with \r\n
+            regex = f'"{key}"\\s+"((?:[^"\\\\]|\\\\.)*)"'
             if (match := re.search(regex, contents, re.IGNORECASE)) is None:
                 raise SteamInvalidManifestError()
-            data[key] = match.group(1)
+            data[key] = unescape_vdf(match.group(1))
 
         return SteamManifestData(
             name=data["name"],
             appid=data["appid"],
             stateflags=data["stateflags"],
         )
+
+
+def unescape_vdf(value: str) -> str:
+    """VDF strings escape backslashes and quotes (Windows paths: C:\\\\Games)."""
+    return re.sub(r"\\(.)", r"\1", value)
+
+
+def library_folders(contents: str) -> list[str]:
+    """The library paths listed in a libraryfolders.vdf file."""
+    return [unescape_vdf(path) for path in
+            re.findall(r'"path"\s+"((?:[^"\\]|\\.)*)"', contents, re.IGNORECASE)]
 
 
 class SteamAPIHelper:
@@ -141,10 +157,10 @@ class SteamAPIHelper:
                     data = response.json()[appid]
             except HTTPError as error:
                 logging.warning("Steam API HTTP error for %s", appid, exc_info=error)
-                raise error
+                raise
 
-        # Handle not found
-        if not data["success"]:
+        # Handle not found (also games pulled from the store: still games)
+        if not data.get("success"):
             logging.debug("Appid %s not found", appid)
             raise SteamGameNotFoundError()
 
@@ -154,5 +170,5 @@ class SteamAPIHelper:
             raise SteamNotAGameError()
 
         # Return API values we're interested in
-        values = SteamAPIData(developer=", ".join(data["data"]["developers"]))
+        values = SteamAPIData(developer=", ".join(data["data"].get("developers") or []))
         return values

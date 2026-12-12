@@ -17,7 +17,10 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+
 import json
+import os
+import tempfile
 
 from cartridges import shared
 from cartridges.game import Game
@@ -29,31 +32,19 @@ class FileManager(AsyncManager):
     """Manager in charge of saving a game to a file"""
 
     run_after = (SteamAPIManager,)
-    signals = {"save-ready"}
+    signals = frozenset({"save-ready"})
 
     def main(self, game: Game, additional_data: dict) -> None:
         if additional_data.get("skip_save"):  # Skip saving when loading games from disk
             return
-
         shared.games_dir.mkdir(parents=True, exist_ok=True)
-
-        attrs = (
-            "added",
-            "executable",
-            "game_id",
-            "source",
-            "hidden",
-            "last_played",
-            "name",
-            "developer",
-            "removed",
-            "blacklisted",
-            "version",
-        )
-
-        json.dump(
-            {attr: getattr(game, attr) for attr in attrs if attr},
-            (shared.games_dir / f"{game.game_id}.json").open("w", encoding="utf-8"),
-            indent=4,
-            sort_keys=True,
-        )
+        path = shared.games_dir / f"{game.game_id}.json"
+        # Write next to it, then replace: a crash never leaves half a file.
+        fd, tmp = tempfile.mkstemp(dir=shared.games_dir, prefix=f".{game.game_id}.", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as file:
+                json.dump(game.to_dict(), file, indent=4, sort_keys=True)
+            os.replace(tmp, path)
+        except BaseException:
+            os.unlink(tmp)
+            raise

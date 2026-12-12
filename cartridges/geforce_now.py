@@ -14,6 +14,10 @@ Two things learned by testing, which shape this module:
   Flatpak is started directly (`--command`), from its own folder.
 * An app that is already open only takes the focus and ignores the route, so
   it has to be closed first to open another game.
+* When a cloud session ends the app stays open on its own library. Its log
+  (console.log, started anew on every launch) says when: after the session is
+  deleted in the cloud, the streamer reaches its "Done" state. Closing the app
+  any earlier could leave the session running (and counting time) up there.
 """
 
 import json
@@ -32,8 +36,11 @@ CACHE_STORAGE = (
     Path.home() / ".var" / "app" / APP_ID / ".local" / "state" / "NVIDIA" / "GeForceNOW"
     / "CefCache" / "Default" / "Service Worker" / "CacheStorage"
 )
+CONSOLE_LOG = (
+    Path.home() / ".var" / "app" / APP_ID / ".local" / "state" / "NVIDIA" / "GeForceNOW"
+    / "console.log"
+)
 PUBLIC_LIST = "https://static.nvidiagrid.net/supported-public-game-list/locales/gfnpc-en-US.json"
-STEAM_COVER = "https://cdn.cloudflare.steamstatic.com/steam/apps/{}/library_600x900_2x.jpg"
 SHORT_NAME = re.compile(r"[a-z0-9_]*")
 
 
@@ -47,6 +54,23 @@ def launch_command(cms_id: str, short_name: str = "") -> str:
 
 def close_command() -> str:
     return f"flatpak kill {APP_ID}"
+
+
+def session_command(command: str, log: Path = CONSOLE_LOG) -> str:
+    """Run `command`, which opens a game in GeForce NOW, and close the app
+    when that cloud session ends.
+
+    The log is followed from its end (`-n 0`), so the lines of an earlier run
+    never count; `-F` keeps up when the app starts a new log, and `--pid`
+    stops following if the app is closed by hand."""
+    return (
+        f"( {command} ) & pid=$!; "
+        f"tail -F -n 0 --pid=$pid {quote(str(log))} 2>/dev/null | "
+        "while IFS= read -r line; do case $line in "
+        '*"Advancing to state: Done"*) '
+        f"{close_command()}; break;; "
+        "esac; done"
+    )
 
 
 def _host(argv: list[str]) -> list[str]:

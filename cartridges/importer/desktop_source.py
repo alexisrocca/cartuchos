@@ -75,8 +75,8 @@ class DesktopSourceIterable(SourceIterable):
                 if entry.suffix != ".desktop":
                     continue
 
-                # Skip Lutris games
-                if str(entry.name).startswith("net.lutris."):
+                # Skip Lutris games, and the library itself
+                if str(entry.name).startswith("net.lutris.") or entry.stem in OWN_APP_IDS:
                     continue
 
                 keyfile = GLib.KeyFile.new()
@@ -136,7 +136,7 @@ class DesktopSourceIterable(SourceIterable):
 
                 values = {
                     "source": self.source.source_id,
-                    "added": shared.import_time,
+                    "added": self.source.import_time,
                     "name": name,
                     "game_id": f"desktop_{entry.stem}",
                     "executable": f"{launch_command} {launch_arg}",
@@ -163,7 +163,7 @@ class DesktopSourceIterable(SourceIterable):
                             None,
                             512,
                             1,
-                            shared.win.get_direction(),
+                            Gtk.Widget.get_default_direction(),
                             0,
                         )
                         .get_file()
@@ -182,7 +182,8 @@ class DesktopSourceIterable(SourceIterable):
             command = flatpak_str + shlex.quote(command)
 
         try:
-            subprocess.run(command, shell=True, check=True)
+            subprocess.run(command, shell=True, check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except subprocess.CalledProcessError:
             return False
 
@@ -204,6 +205,11 @@ class DesktopSourceIterable(SourceIterable):
         return commands[2]
 
 
+# Cartridges and Cartuchos list themselves as games: never import them
+OWN_APP_IDS = frozenset({shared.APP_ID, "page.kramo.Cartridges", "page.kramo.Cartridges.Devel",
+                         "io.github.alexisrocca.Cartuchos"})
+
+
 class DesktopLocations(NamedTuple):
     pass
 
@@ -214,7 +220,7 @@ class DesktopSource(Source):
     source_id = "desktop"
     name = _("Desktop Entries")
     iterable_class = DesktopSourceIterable
-    available_on = {"linux"}
+    available_on = frozenset({"linux"})
 
     locations: DesktopLocations
 

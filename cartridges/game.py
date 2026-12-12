@@ -1,6 +1,6 @@
 # game.py
 #
-# Copyright 2022-2023 kramo
+# Copyright 2022-2024 kramo
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -17,214 +17,137 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+"""A game of the library: its data, and nothing about how it is shown or run.
+
+Games used to be widgets of the old grid as well, which made them unusable
+outside the main thread and tied every part of the app to the window. Now the
+store, the managers and the importers handle plain data, and the views draw it.
+"""
+
 import shlex
-from pathlib import Path
-from time import time
 from typing import Any, Optional
 
-from gi.repository import Adw, GObject, Gtk
+from gi.repository import GObject
 
-from cartridges import geforce_now, shared
-from cartridges.game_cover import GameCover
-from cartridges.utils.run_executable import run_executable
+from cartridges import shared
+
+# What is written to (and read from) each games/<game_id>.json file.
+FIELDS = (
+    "added",
+    "executable",
+    "game_id",
+    "source",
+    "hidden",
+    "last_played",
+    "name",
+    "developer",
+    "removed",
+    "blacklisted",
+    "version",
+)
+
+# Games streamed from the Home Lab (Wolf, through Hestia). Saved only when
+# they differ from these defaults, so other games' files stay as they were.
+REMOTE_FIELDS: dict[str, Any] = {
+    "remote_app": "",               # the Wolf app that opens the game
+    "remote_selection": "",         # "steam:<appid>": wait for it to start
+    "remote_status": "",
+    "remote_relative_mouse": False,
+    "remote_catalog_id": "",        # set by the Home Lab catalog import
+    "remote_catalog_game_id": "",
+    # sha256 of the cover the catalog sent; "manual" when the user chose one
+    # (then the catalog leaves it alone)
+    "remote_cover_digest": "",
+    # Streaming of this game; empty or 0 uses the default of the preferences
+    "remote_resolution": "",
+    "remote_codec": "",
+    "remote_fps": 0,                # 0: match the display
+    "remote_bitrate": 0,
+    "remote_display_mode": "",
+    "remote_audio": "",
+    "remote_vsync": True,
+    "remote_frame_pacing": True,
+}
 
 
-# pylint: disable=too-many-instance-attributes
-@Gtk.Template(resource_path=shared.PREFIX + "/gtk/game.ui")
-class Game(Gtk.Box):
-    __gtype_name__ = "Game"
+class Game(GObject.Object):
+    __gtype_name__ = "CartridgesGame"
 
-    title = Gtk.Template.Child()
-    play_button = Gtk.Template.Child()
-    cover = Gtk.Template.Child()
-    spinner = Gtk.Template.Child()
-    cover_button = Gtk.Template.Child()
-    menu_button = Gtk.Template.Child()
-    play_revealer = Gtk.Template.Child()
-    menu_revealer = Gtk.Template.Child()
-    game_options = Gtk.Template.Child()
-    hidden_game_options = Gtk.Template.Child()
-
-    loading: int = 0
-    filtered: bool = False
-
-    added: int
-    executable: str
-    game_id: str
-    source: str
+    added: int = 0
+    executable: str = ""
+    game_id: str = ""
+    source: str = ""
     hidden: bool = False
     last_played: int = 0
-    name: str
+    name: str = ""
     developer: Optional[str] = None
     removed: bool = False
     blacklisted: bool = False
-    game_cover: GameCover = None
-    version: int = 0
+    version: float = 0
 
-    def __init__(self, data: dict[str, Any], **kwargs: Any) -> None:
-        super().__init__(**kwargs)
+    remote_app: str = ""
+    remote_selection: str = ""
+    remote_status: str = ""
+    remote_relative_mouse: bool = False
+    remote_catalog_id: str = ""
+    remote_catalog_game_id: str = ""
+    remote_cover_digest: str = ""
+    remote_resolution: str = ""
+    remote_codec: str = ""
+    remote_fps: int = 0
+    remote_bitrate: int = 0
+    remote_display_mode: str = ""
+    remote_audio: str = ""
+    remote_vsync: bool = True
+    remote_frame_pacing: bool = True
 
-        self.app = shared.win.get_application()
+    def __init__(self, data: dict[str, Any]) -> None:
+        super().__init__()
         self.version = shared.SPEC_VERSION
-
         self.update_values(data)
-        self.base_source = self.source.split("_")[0]
 
-        self.set_play_icon()
+    def __repr__(self) -> str:
+        return f"<Game {self.game_id} {self.name!r}>"
 
-        self.event_contoller_motion = Gtk.EventControllerMotion.new()
-        self.add_controller(self.event_contoller_motion)
-        self.event_contoller_motion.connect("enter", self.toggle_play, False)
-        self.event_contoller_motion.connect("leave", self.toggle_play, None, None)
-        self.cover_button.connect("clicked", self.main_button_clicked, False)
-        self.play_button.connect("clicked", self.main_button_clicked, True)
+    @property
+    def base_source(self) -> str:
+        """The source without its variant: "heroic" for "heroic_epic"."""
+        return self.source.split("_")[0]
 
-        shared.schema.connect("changed", self.schema_changed)
+    @property
+    def in_library(self) -> bool:
+        """Whether the game is shown at all (hidden games included)."""
+        return not (self.removed or self.blacklisted)
 
     def update_values(self, data: dict[str, Any]) -> None:
         for key, value in data.items():
-            # Convert executables to strings
             if key == "executable" and isinstance(value, list):
                 value = shlex.join(value)
             setattr(self, key, value)
 
+    @property
+    def streamed(self) -> bool:
+        """Whether the game is streamed from the Home Lab."""
+        return bool(self.remote_app)
+
+    def to_dict(self) -> dict[str, Any]:
+        data = {field: getattr(self, field) for field in FIELDS}
+        data.update((field, value) for field, default in REMOTE_FIELDS.items()
+                    if (value := getattr(self, field)) != default)
+        return data
+
     def update(self) -> None:
+        """Tell the app the game changed: views refresh."""
         self.emit("update-ready", {})
 
     def save(self) -> None:
+        """Tell the app the game has to be written to disk."""
         self.emit("save-ready", {})
-
-    def create_toast(self, title: str, action: Optional[str] = None) -> None:
-        toast = Adw.Toast.new(title.format(self.name))
-        toast.set_priority(Adw.ToastPriority.HIGH)
-        toast.set_use_markup(False)
-
-        if action:
-            toast.set_button_label(_("Undo"))
-            toast.connect("button-clicked", shared.win.on_undo_action, self, action)
-
-            if (self, action) in shared.win.toasts.keys():
-                # Dismiss the toast if there already is one
-                shared.win.toasts[(self, action)].dismiss()
-
-            shared.win.toasts[(self, action)] = toast
-
-        shared.win.toast_overlay.add_toast(toast)
-
-    def launch(self) -> None:
-        # GeForce NOW abierto ignora el pedido de abrir un juego: hay que
-        # cerrarlo antes, y eso corta lo que se esté jugando en la nube.
-        if self.base_source == "geforcenow" and geforce_now.is_running():
-            self.confirm_geforce_now_restart()
-            return
-        self.run(self.executable)
-
-    def confirm_geforce_now_restart(self) -> None:
-        dialog = Adw.AlertDialog.new(
-            _("GeForce NOW Is Open"),
-            # The variable is the title of the game
-            _("To open {} directly, GeForce NOW has to restart. "
-              "A game you are playing in the cloud will be closed.").format(self.name),
-        )
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("restart", _("Restart GeForce NOW"))
-        dialog.set_response_appearance("restart", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("restart")
-        dialog.set_close_response("cancel")
-        dialog.connect(
-            "response",
-            lambda _dialog, response: response == "restart"
-            and self.run(f"{geforce_now.close_command()}; sleep 1; {self.executable}"),
-        )
-        dialog.present(shared.win)
-
-    def run(self, command: str) -> None:
-        self.last_played = int(time())
-        self.save()
-        self.update()
-
-        run_executable(command)
-
-        if shared.schema.get_boolean("exit-after-launch"):
-            self.app.quit()
-
-        # The variable is the title of the game
-        self.create_toast(_("{} launched"))
-
-    def toggle_hidden(self, toast: bool = True) -> None:
-        self.hidden = not self.hidden
-        self.save()
-
-        if shared.win.navigation_view.get_visible_page() == shared.win.details_page:
-            shared.win.navigation_view.pop()
-
-        self.update()
-
-        if toast:
-            self.create_toast(
-                # The variable is the title of the game
-                (_("{} hidden") if self.hidden else _("{} unhidden")).format(self.name),
-                "hide",
-            )
-
-    def remove_game(self) -> None:
-        # Add "removed=True" to the game properties so it can be deleted on next init
-        self.removed = True
-        self.save()
-        self.update()
-
-        if shared.win.navigation_view.get_visible_page() == shared.win.details_page:
-            shared.win.navigation_view.pop()
-
-        # The variable is the title of the game
-        self.create_toast(_("{} removed").format(self.name), "remove")
-
-    def set_loading(self, state: int) -> None:
-        self.loading += state
-        loading = self.loading > 0
-
-        self.cover.set_opacity(int(not loading))
-        self.spinner.set_visible(loading)
-
-    def get_cover_path(self) -> Optional[Path]:
-        cover_path = shared.covers_dir / f"{self.game_id}.gif"
-        if cover_path.is_file():
-            return cover_path  # type: ignore
-
-        cover_path = shared.covers_dir / f"{self.game_id}.tiff"
-        if cover_path.is_file():
-            return cover_path  # type: ignore
-
-        return None
-
-    def toggle_play(
-        self, _widget: Any, _prop1: Any, _prop2: Any, state: bool = True
-    ) -> None:
-        if not self.menu_button.get_active():
-            self.play_revealer.set_reveal_child(not state)
-            self.menu_revealer.set_reveal_child(not state)
-
-    def main_button_clicked(self, _widget: Any, button: bool) -> None:
-        if shared.schema.get_boolean("cover-launches-game") ^ button:
-            self.launch()
-        else:
-            shared.win.show_details_page(self)
-
-    def set_play_icon(self) -> None:
-        self.play_button.set_icon_name(
-            "help-about-symbolic"
-            if shared.schema.get_boolean("cover-launches-game")
-            else "media-playback-start-symbolic"
-        )
-
-    def schema_changed(self, _settings: Any, key: str) -> None:
-        if key == "cover-launches-game":
-            self.set_play_icon()
 
     @GObject.Signal(name="update-ready", arg_types=[object])
     def update_ready(self, _additional_data):  # type: ignore
-        """Signal emitted when the game needs updating"""
+        """Emitted when views showing the game have to refresh"""
 
     @GObject.Signal(name="save-ready", arg_types=[object])
     def save_ready(self, _additional_data):  # type: ignore
-        """Signal emitted when the game needs saving"""
+        """Emitted when the game has to be saved"""

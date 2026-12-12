@@ -17,101 +17,122 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import logging
-from typing import Any, Generator, MutableMapping, Optional
 
-from cartridges import shared
+"""The games of the app, by source, and what happens when one is added.
+
+The store is only touched from the main thread. Views listen to `changed`
+(emitted once per main loop turn, however many games changed) instead of
+being called by the store or by the managers.
+"""
+
+import logging
+import json
+from pathlib import Path
+from typing import Any, Iterator, Optional
+
+from gi.repository import GLib, GObject
+
+from cartridges import covers, shared
 from cartridges.game import Game
 from cartridges.store.managers.manager import Manager
 from cartridges.store.pipeline import Pipeline
 
 
-class Store:
+class Store(GObject.Object):
     """Class in charge of handling games being added to the app."""
 
-    managers: dict[type[Manager], Manager]
-    pipeline_managers: set[Manager]
-    pipelines: dict[str, Pipeline]
-    source_games: MutableMapping[str, MutableMapping[str, Game]]
-    new_game_ids: set[str]
-    duplicate_game_ids: set[str]
+    __gtype_name__ = "CartridgesStore"
 
     def __init__(self) -> None:
-        self.managers = {}
-        self.pipeline_managers = set()
-        self.pipelines = {}
-        self.source_games = {}
-        self.new_game_ids = set()
-        self.duplicate_game_ids = set()
+        super().__init__()
+        self.managers: dict[type[Manager], Manager] = {}
+        self.pipeline_managers: set[Manager] = set()
+        self.pipelines: dict[str, Pipeline] = {}
+        self.source_games: dict[str, dict[str, Game]] = {}
+        self.new_game_ids: set[str] = set()
+        self.duplicate_game_ids: set[str] = set()
+        self._changed_pending = False
+
+    @GObject.Signal(name="changed")
+    def changed(self):  # type: ignore
+        """Emitted after games were added or changed (coalesced)"""
+
+    @GObject.Signal(name="game-purged", arg_types=[object])
+    def game_purged(self, _game):  # type: ignore
+        """Emitted when the files of a removed game are deleted"""
 
     def __contains__(self, obj: object) -> bool:
-        """Check if the game is present in the store with the `in` keyword"""
         if not isinstance(obj, Game):
             return False
-        if not (source_mapping := self.source_games.get(obj.base_source)):
-            return False
-        return obj.game_id in source_mapping
+        return obj.game_id in self.source_games.get(obj.base_source, {})
 
-    def __iter__(self) -> Generator[Game, None, None]:
-        """Iterate through the games in the store with `for ... in`"""
-        for _source_id, games_mapping in self.source_games.items():
-            for _game_id, game in games_mapping.items():
-                yield game
+    def __iter__(self) -> Iterator[Game]:
+        for games in self.source_games.values():
+            yield from games.values()
 
     def __len__(self) -> int:
-        """Get the number of games in the store with the `len` builtin"""
-        return sum(len(source_mapping) for source_mapping in self.source_games.values())
+        return sum(len(games) for games in self.source_games.values())
 
     def __getitem__(self, game_id: str) -> Game:
-        """Get a game by its id with `store["game_id_goes_here"]`"""
-        for game in iter(self):
+        for game in self:
             if game.game_id == game_id:
                 return game
-        raise KeyError("Game not found in store")
+        raise KeyError(game_id)
 
     def get(self, game_id: str, default: Any = None) -> Game | Any:
-        """Get a game by its ID, with a fallback if not found"""
         try:
-            game = self[game_id]
-            return game
+            return self[game_id]
         except KeyError:
             return default
 
-    def add_manager(self, manager: Manager, in_pipeline: bool = True) -> None:
-        """Add a manager to the store"""
-        manager_type = type(manager)
-        self.managers[manager_type] = manager
-        self.toggle_manager_in_pipelines(manager_type, in_pipeline)
+    def notify_changed(self, *_args: Any) -> None:
+        """Ask views to refresh, once, at the next main loop turn."""
+        if not self._changed_pending:
+            self._changed_pending = True
+            GLib.idle_add(self._emit_changed)
 
-    def toggle_manager_in_pipelines(
-        self, manager_type: type[Manager], enable: bool
-    ) -> None:
+    def _emit_changed(self) -> bool:
+        self._changed_pending = False
+        self.emit("changed")
+        return False
+
+    # -- managers --
+    def add_manager(self, manager: Manager, in_pipeline: bool = True) -> None:
+        self.managers[type(manager)] = manager
+        self.toggle_manager_in_pipelines(type(manager), in_pipeline)
+
+    def toggle_manager_in_pipelines(self, manager_type: type[Manager], enable: bool) -> None:
         """Change if a manager should run in new pipelines"""
         if enable:
             self.pipeline_managers.add(self.managers[manager_type])
         else:
             self.pipeline_managers.discard(self.managers[manager_type])
 
-    def cleanup_game(self, game: Game) -> None:
-        """Remove a game's files, dismiss any loose toasts"""
-        for path in (
-            shared.games_dir / f"{game.game_id}.json",
-            shared.covers_dir / f"{game.game_id}.tiff",
-            shared.covers_dir / f"{game.game_id}.gif",
-        ):
-            path.unlink(missing_ok=True)
-
-        # TODO: don't run this if the state is startup
-        for undo in ("remove", "hide"):
+    # -- games --
+    def load(self, games_dir: Optional[Path] = None) -> None:
+        """Add the games saved on disk, without running any pipeline."""
+        games_dir = games_dir or shared.games_dir
+        if not games_dir.is_dir():
+            return
+        for game_file in games_dir.glob("*.json"):
             try:
-                shared.win.toasts[(game, undo)].dismiss()
-                shared.win.toasts.pop((game, undo))
-            except KeyError:
-                pass
+                with game_file.open(encoding="utf-8") as file:
+                    data = json.load(file)
+            except (OSError, ValueError) as error:
+                logging.warning("Skipping unreadable game file %s: %s", game_file.name, error)
+                continue
+            if not isinstance(data, dict) or not data.get("game_id") or not data.get("source"):
+                logging.warning("Skipping invalid game file %s", game_file.name)
+                continue
+            self.add_game(Game(data), {"skip_save": True}, run_pipeline=False)
 
-    def add_game(
-        self, game: Game, additional_data: dict, run_pipeline: bool = True
-    ) -> Optional[Pipeline]:
+    def cleanup_game(self, game: Game) -> None:
+        """Delete the files of a removed game."""
+        (shared.games_dir / f"{game.game_id}.json").unlink(missing_ok=True)
+        covers.delete(game.game_id)
+        self.emit("game-purged", game)
+
+    def add_game(self, game: Game, additional_data: dict, run_pipeline: bool = True) -> Optional[Pipeline]:
         """Add a game to the app"""
 
         # Ignore games from a newer spec version
@@ -123,41 +144,41 @@ class Store:
             self.cleanup_game(game)
             return None
 
-        # Handle game duplicates
         stored_game = self.get(game.game_id)
         if not stored_game:
-            # New game, do as normal
             logging.debug("New store game %s (%s)", game.name, game.game_id)
             self.new_game_ids.add(game.game_id)
         elif stored_game.removed:
-            # Will replace a removed game, cleanup its remains
-            logging.debug(
-                "New store game %s (%s) (replacing a removed one)",
-                game.name,
-                game.game_id,
-            )
+            logging.debug("New store game %s (%s) (replacing a removed one)", game.name, game.game_id)
             self.cleanup_game(stored_game)
+            self.source_games[stored_game.base_source].pop(stored_game.game_id, None)
             self.new_game_ids.add(game.game_id)
         else:
-            # Duplicate game, ignore it
             logging.debug("Duplicate store game %s (%s)", game.name, game.game_id)
             self.duplicate_game_ids.add(game.game_id)
             return None
 
-        # Connect signals
         for manager in self.managers.values():
             for signal in manager.signals:
                 game.connect(signal, manager.run)
+        game.connect("update-ready", self.notify_changed)
 
-        # Add the game to the store
-        if not game.base_source in self.source_games:
-            self.source_games[game.base_source] = {}
-        self.source_games[game.base_source][game.game_id] = game
+        self.source_games.setdefault(game.base_source, {})[game.game_id] = game
+        self.notify_changed()
 
-        # Run the pipeline for the game
         if not run_pipeline:
             return None
         pipeline = Pipeline(game, additional_data, self.pipeline_managers)
+        pipeline.connect("advanced", self.notify_changed)
         self.pipelines[game.game_id] = pipeline
         pipeline.advance()
         return pipeline
+
+    def next_imported_id(self) -> str:
+        """The id for a game added by hand: imported_1, imported_2…"""
+        numbers = [0]
+        for game_id in self.source_games.get("imported", {}):
+            number = game_id.removeprefix("imported_")
+            if number.isdigit():
+                numbers.append(int(number))
+        return f"imported_{max(numbers) + 1}"

@@ -42,7 +42,7 @@ class RetroarchSourceIterable(SourceIterable):
     source: "RetroarchSource"
 
     def get_config_value(self, key: str, config_data: str):
-        for item in re.findall(f'{key}\\s*=\\s*"(.*)"\n', config_data, re.IGNORECASE):
+        for item in re.findall(f'^{key}\\s*=\\s*"(.*?)"', config_data, re.IGNORECASE | re.MULTILINE):
             if item.startswith(":"):
                 item = item.replace(":", str(self.source.locations.config.root))
 
@@ -55,7 +55,9 @@ class RetroarchSourceIterable(SourceIterable):
         bad_playlists = set()
 
         config_file = self.source.locations.config["retroarch.cfg"]
-        with config_file.open(encoding="utf-8") as open_file:
+        # Playlists and configs may hold paths in any encoding (#276): keep
+        # their bytes as they are, so the paths still work when launching.
+        with config_file.open(encoding="utf-8", errors="surrogateescape") as open_file:
             config_data = open_file.read()
 
         playlist_folder = Path(
@@ -71,21 +73,21 @@ class RetroarchSourceIterable(SourceIterable):
         for playlist_file in playlist_files:
             logging.debug(playlist_file)
             try:
-                with playlist_file.open(
-                    encoding="utf-8",
-                ) as open_file:
+                with playlist_file.open(encoding="utf-8", errors="surrogateescape") as open_file:
                     playlist_json = json.load(open_file)
-            except (JSONDecodeError, OSError):
+            except (JSONDecodeError, OSError, UnicodeError):
                 logging.warning("Cannot read playlist file: %s", str(playlist_file))
                 continue
 
-            for item in playlist_json["items"]:
+            for item in playlist_json.get("items") or []:
+                if not item.get("path") or not item.get("label"):
+                    continue
                 # Select the core.
                 # Try the content's core first, then the playlist's default core.
                 # If none can be used, warn the user and continue.
                 for core_path in (
-                    item["core_path"],
-                    playlist_json["default_core_path"],
+                    item.get("core_path", ""),
+                    playlist_json.get("default_core_path", ""),
                 ):
                     if core_path not in ("DETECT", ""):
                         break
@@ -95,11 +97,11 @@ class RetroarchSourceIterable(SourceIterable):
                     continue
 
                 # Build game
-                game_id = md5(item["path"].encode("utf-8")).hexdigest()
+                game_id = md5(item["path"].encode("utf-8", "surrogateescape")).hexdigest()
 
                 values = {
                     "source": self.source.source_id,
-                    "added": shared.import_time,
+                    "added": self.source.import_time,
                     "name": item["label"],
                     "game_id": self.source.game_id_format.format(game_id=game_id),
                     "executable": self.source.make_executable(
@@ -141,7 +143,7 @@ class RetroarchLocations(NamedTuple):
 class RetroarchSource(Source):
     name = _("RetroArch")
     source_id = "retroarch"
-    available_on = {"linux"}
+    available_on = frozenset({"linux"})
     iterable_class = RetroarchSourceIterable
 
     locations: RetroarchLocations

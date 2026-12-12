@@ -19,7 +19,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import logging
-import re
 from pathlib import Path
 from typing import Iterable, NamedTuple
 
@@ -27,7 +26,17 @@ from cartridges import shared
 from cartridges.game import Game
 from cartridges.importer.location import Location, LocationSubPath
 from cartridges.importer.source import SourceIterable, URLExecutableSource
-from cartridges.utils.steam import SteamFileHelper, SteamInvalidManifestError
+from cartridges.utils.steam import STEAM_COVER_URL, SteamFileHelper, SteamInvalidManifestError, library_folders
+
+
+def local_cover(librarycache: Path, appid: str) -> Path | None:
+    """The portrait cover Steam keeps for a game. Newer Steam clients keep it
+    in a folder per app, sometimes in a subfolder named after a hash; older
+    ones next to the rest, named after the app."""
+    candidates = [librarycache / appid / "library_600x900.jpg",
+                  *sorted((librarycache / appid).glob("*/library_600x900.jpg")),
+                  librarycache / f"{appid}_library_600x900.jpg"]
+    return next((path for path in candidates if path.is_file()), None)
 
 
 class SteamSourceIterable(SourceIterable):
@@ -36,12 +45,9 @@ class SteamSourceIterable(SourceIterable):
     def get_manifest_dirs(self) -> Iterable[Path]:
         """Get dirs that contain Steam app manifests"""
         libraryfolders_path = self.source.locations.data["libraryfolders.vdf"]
-        with open(libraryfolders_path, "r", encoding="utf-8") as file:
+        with open(libraryfolders_path, "r", encoding="utf-8", errors="replace") as file:
             contents = file.read()
-        return [
-            Path(path) / "steamapps"
-            for path in re.findall('"path"\\s+"(.*)"\n', contents, re.IGNORECASE)
-        ]
+        return [Path(path) / "steamapps" for path in library_folders(contents)]
 
     def get_manifests(self) -> Iterable[Path]:
         """Get app manifests"""
@@ -87,7 +93,7 @@ class SteamSourceIterable(SourceIterable):
 
             # Build game from local data
             values = {
-                "added": shared.import_time,
+                "added": self.source.import_time,
                 "name": local_data["name"],
                 "source": self.source.source_id,
                 "game_id": self.source.game_id_format.format(game_id=appid),
@@ -95,13 +101,12 @@ class SteamSourceIterable(SourceIterable):
             }
             game = Game(values)
 
-            # Add official cover image
-            image_path = (
-                self.source.locations.data["librarycache"]
-                / appid
-                / "library_600x900.jpg"
-            )
-            additional_data = {"local_image_path": image_path, "steam_appid": appid}
+            # Official cover: the one Steam keeps, else Steam's servers
+            additional_data = {
+                "local_image_path": local_cover(self.source.locations.data["librarycache"], appid),
+                "online_cover_url": STEAM_COVER_URL.format(appid),
+                "steam_appid": appid,
+            }
 
             yield (game, additional_data)
 
@@ -113,7 +118,7 @@ class SteamLocations(NamedTuple):
 class SteamSource(URLExecutableSource):
     source_id = "steam"
     name = _("Steam")
-    available_on = {"linux", "win32", "darwin"}
+    available_on = frozenset({"linux", "win32", "darwin"})
     iterable_class = SteamSourceIterable
     url_format = "steam://rungameid/{game_id}"
 

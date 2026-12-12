@@ -8,10 +8,11 @@ import logging
 
 import requests
 
-from cartridges import shared
 from cartridges.game import Game
-from cartridges.geforce_now import STEAM_COVER, launch_command, read_library, steam_app_ids
+from cartridges.geforce_now import launch_command, read_library, steam_app_ids
+from cartridges.importer.location import UnresolvableLocationError
 from cartridges.importer.source import Source, SourceIterable
+from cartridges.utils.steam import STEAM_COVER_URL as STEAM_COVER
 
 
 class GeforcenowSourceIterable(SourceIterable):
@@ -20,14 +21,15 @@ class GeforcenowSourceIterable(SourceIterable):
     def __iter__(self):
         try:
             library = read_library()
-        except FileNotFoundError:
+        except FileNotFoundError as error:
+            # Not "no games": the source can't be read, so its games are kept
             logging.info("GeForce NOW has no library on this computer; open it once and sign in")
-            return
+            raise UnresolvableLocationError() from error
         steam_ids = steam_app_ids() if library else {}
 
         for entry in library:
             values = {
-                "added": shared.import_time,
+                "added": self.source.import_time,
                 "source": self.source.source_id,
                 "name": entry["title"],
                 "game_id": self.source.game_id_format.format(game_id=entry["app_id"]),
@@ -55,7 +57,7 @@ class GeforcenowSource(Source):
     source_id = "geforcenow"
     name = "GeForce NOW"
     iterable_class = GeforcenowSourceIterable
-    available_on = {"linux"}
+    available_on = frozenset({"linux"})
 
     def __init__(self) -> None:
         super().__init__()

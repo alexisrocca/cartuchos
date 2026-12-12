@@ -73,7 +73,7 @@ class LutrisSourceIterable(SourceIterable):
         for row in cursor:
             # Create game
             values = {
-                "added": shared.import_time,
+                "added": self.source.import_time,
                 "hidden": row[4],
                 "name": row[1],
                 "source": f"{self.source.source_id}_{row[3]}",
@@ -107,7 +107,7 @@ class LutrisSource(URLExecutableSource):
     name = _("Lutris")
     iterable_class = LutrisSourceIterable
     url_format = "lutris:rungameid/{game_id}"
-    available_on = {"linux"}
+    available_on = frozenset({"linux"})
 
     locations: LutrisLocations
 

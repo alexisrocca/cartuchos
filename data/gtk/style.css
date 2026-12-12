@@ -36,12 +36,11 @@
 .home { background-color: #0b0d12; color: white; }
 .home-header { background: transparent; box-shadow: none; color: white; }
 .home-header button { color: white; }
+/* Menus opened from the header follow the theme, not the white bar */
+.home-header popover button { color: inherit; }
+.home-header popover button.suggested-action { color: white; }
 .home-brand { font-weight: 800; letter-spacing: 3px; font-size: 0.82em; margin: 0 14px 0 6px; }
 .home-link { padding: 2px 4px; min-height: 0; text-decoration: underline; font-weight: normal; }
-.home-tabs > button { padding: 4px 2px; border-radius: 0; background: none; color: alpha(white, .6);
-                      border-bottom: 2px solid transparent; font-weight: normal; }
-.home-tabs > button:checked { color: white; border-bottom-color: white; }
-.home-tabs > button:hover { color: white; }
 .home-title { font-size: 1.85em; font-weight: 800; text-shadow: 0 2px 14px alpha(black, .6); }
 .home-meta { color: alpha(white, .72); }
 .home-play { background: white; color: #10131a; font-weight: 800; padding: 8px 34px; border-radius: 10px;
@@ -58,9 +57,40 @@
 .home-danger { color: #ff8f8f; border-color: alpha(#ff8f8f, .4); }
 .home-search { background: transparent; border: none; box-shadow: none; }
 .home-search entry { background: alpha(white, .12); color: white; }
-.home-source button { color: white; }
 .home-status { color: white; }
 menubutton.home-ghost { border: none; padding: 0; background: none; }
 menubutton.home-ghost > button { color: white; border: 1px solid alpha(white, .28); border-radius: 10px;
                                  padding: 8px 18px; background: transparent; }
 menubutton.home-ghost > button:hover, menubutton.home-ghost > button:checked { background: alpha(white, .12); }
+
+/* Providers: where a game plays */
+.provider-badge { padding: 3px 9px; border-radius: 999px; font-size: .8em; font-weight: 700;
+                  background: alpha(white, .14); color: white; }
+.provider-badge.homelab { background: alpha(#3584e4, .85); }
+.provider-badge.geforcenow { background: alpha(#76b900, .85); color: #0b0d12; }
+.provider-badge.compact { padding: 5px; margin: 8px; box-shadow: 0 2px 8px alpha(black, .45); }
+
+/* Header: filter, hidden chip, pages, server light */
+.home-filter > button { color: white; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+.home-filter > button:hover, .home-filter > button:checked { background: alpha(white, .12); }
+.home-filter-menu contents { padding: 10px; min-width: 260px; }
+.home-filter-title { margin: 6px 8px 2px 8px; color: alpha(currentColor, .6); font-size: .85em; }
+.home-filter-list { background: none; }
+.home-filter-list > row { border-radius: 8px; padding: 7px 8px; }
+.home-chip { color: white; background: alpha(white, .14); border-radius: 999px; padding: 2px 10px;
+             min-height: 0; font-size: .9em; }
+.home-chip:hover { background: alpha(white, .22); }
+.home-pages { background: none; }
+.home-pages toggle { color: alpha(white, .55); }
+.home-pages toggle:checked { color: white; background: alpha(white, .14); }
+.home-server { color: white; }
+.home-server-light { min-width: 7px; min-height: 7px; border-radius: 99px; margin: -1px -2px;
+                     box-shadow: 0 0 0 2px #0b0d12; }
+.home-server-light.on { background: #57e389; }
+.home-server-light.waking { background: #f6d32d; }
+.home-server-light.off { background: alpha(white, .4); }
+.home-server-menu { padding: 8px; min-width: 200px; }
+
+/* Home Lab launches */
+.home-launch { padding: 48px; color: white; }
+.home-launch .error { color: #ff8f8f; }

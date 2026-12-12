@@ -13,20 +13,18 @@ install_subdir('utils', install_dir: moduledir)
 install_subdir('store', install_dir: moduledir)
 install_subdir('logging', install_dir: moduledir)
 install_subdir('errors', install_dir: moduledir)
+install_subdir('ui', install_dir: moduledir)
+install_subdir('homelab', install_dir: moduledir)
 install_data(
   [
-    'application_delegate.py',
     'main.py',
-    'window.py',
-    'preferences.py',
-    'details_dialog.py',
     'game.py',
-    'game_cover.py',
-    'cover_picker.py',
-    'cartridge_render.py',
-    'library_home.py',
+    'covers.py',
+    'launcher.py',
+    'library.py',
     'library_migration.py',
     'geforce_now.py',
+    'providers.py',
     configure_file(input: 'shared.py.in', output: 'shared.py', configuration: conf),
   ],
   install_dir: moduledir,

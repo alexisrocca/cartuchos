@@ -43,7 +43,7 @@ class LegendarySourceIterable(SourceIterable):
         # Build game
         app_name = entry["app_name"]
         values = {
-            "added": shared.import_time,
+            "added": self.source.import_time,
             "source": self.source.source_id,
             "name": entry["title"],
             "game_id": self.source.game_id_format.format(game_id=app_name),
@@ -96,7 +96,7 @@ class LegendarySource(ExecutableFormatSource):
     source_id = "legendary"
     name = _("Legendary")
     executable_format = "legendary launch {app_name}"
-    available_on = {"linux"}
+    available_on = frozenset({"linux"})
     iterable_class = LegendarySourceIterable
 
     locations: LegendaryLocations

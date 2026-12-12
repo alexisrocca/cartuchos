@@ -17,26 +17,15 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from enum import IntEnum, auto
 from os import getenv
 from pathlib import Path
 
-from gi.repository import Gdk, Gio, GLib
-
-
-class AppState(IntEnum):
-    DEFAULT = auto()
-    LOAD_FROM_DISK = auto()
-    IMPORT = auto()
-    REMOVE_ALL_GAMES = auto()
-    UNDO_REMOVE_ALL_GAMES = auto()
-
+from gi.repository import Gio, GLib
 
 APP_ID = "@APP_ID@"
 VERSION = "@VERSION@"
 PREFIX = "@PREFIX@"
 PROFILE = "@PROFILE@"
-TIFF_COMPRESSION = "@TIFF_COMPRESSION@"
 SPEC_VERSION = 1.5  # The version of the game_id.json spec
 
 schema = Gio.Settings.new(APP_ID)
@@ -66,21 +55,5 @@ programfiles32_dir = Path(getenv("programfiles(x86)") or r"C:\Program Files (x86
 
 app_support_dir = home / "Library" / "Application Support"
 
-try:
-    scale_factor = max(
-        monitor.get_scale_factor()
-        for monitor in Gdk.Display.get_default().get_monitors()
-    )
-except AttributeError:  # If shared.py is imported by the search provider
-    pass
-else:
-    # Covers are shown large in the carousel, not only in the old grid: keep
-    # them at 300x450 per scale unit (600x900 on a 2x screen, Steam's size).
-    image_size = (300 * scale_factor, 450 * scale_factor)
-
-# pylint: disable=invalid-name
-win = None
-importer = None
-import_time = None
-store = None
-log_files = []
+# The log files of the last runs, filled in by logging.setup
+log_files: list[Path] = []

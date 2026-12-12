@@ -17,21 +17,24 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from datetime import datetime
-from typing import Any
+from datetime import date
+from typing import Any, Optional
 
 from gi.repository import GLib
 
 
-def relative_date(timestamp: int) -> Any:  # pylint: disable=too-many-return-statements
-    days_no = ((today := datetime.today()) - datetime.fromtimestamp(timestamp)).days
+def relative_date(timestamp: int, today: Optional[date] = None) -> Any:  # pylint: disable=too-many-return-statements
+    # Calendar days in local time: last night is "Yesterday" even if it was
+    # less than 24 hours ago.
+    today = today or date.today()
+    days_no = (today - date.fromtimestamp(timestamp)).days
 
     if days_no == 0:
         return _("Today")
     if days_no == 1:
         return _("Yesterday")
     if days_no <= (day_of_week := today.weekday()):
-        return GLib.DateTime.new_from_unix_utc(timestamp).format("%A")
+        return GLib.DateTime.new_from_unix_local(timestamp).format("%A")
     if days_no <= day_of_week + 7:
         return _("Last Week")
     if days_no <= (day_of_month := today.day):
@@ -39,7 +42,7 @@ def relative_date(timestamp: int) -> Any:  # pylint: disable=too-many-return-sta
     if days_no <= day_of_month + 30:
         return _("Last Month")
     if days_no < (day_of_year := today.timetuple().tm_yday):
-        return GLib.DateTime.new_from_unix_utc(timestamp).format("%B")
+        return GLib.DateTime.new_from_unix_local(timestamp).format("%B")
     if days_no <= day_of_year + 365:
         return _("Last Year")
-    return GLib.DateTime.new_from_unix_utc(timestamp).format("%Y")
+    return GLib.DateTime.new_from_unix_local(timestamp).format("%Y")

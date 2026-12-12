@@ -42,7 +42,7 @@ class BottlesSourceIterable(SourceIterable):
             # Build game
             values = {
                 "source": self.source.source_id,
-                "added": shared.import_time,
+                "added": self.source.import_time,
                 "name": entry["name"],
                 "game_id": self.source.game_id_format.format(game_id=entry["id"]),
                 "executable": self.source.make_executable(
@@ -86,7 +86,7 @@ class BottlesSource(URLExecutableSource):
     name = _("Bottles")
     iterable_class = BottlesSourceIterable
     url_format = 'bottles:run/"{bottle_name}"/"{game_name}"'
-    available_on = {"linux"}
+    available_on = frozenset({"linux"})
 
     locations: BottlesLocations
 

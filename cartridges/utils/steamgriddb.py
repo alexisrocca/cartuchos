@@ -21,14 +21,14 @@
 import logging
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import requests
 from gi.repository import Gio
 from requests.exceptions import HTTPError
 
-from cartridges import shared
+from cartridges import covers, shared
 from cartridges.game import Game
-from cartridges.utils.save_cover import convert_cover, save_cover
 
 
 class SgdbError(Exception):
@@ -64,11 +64,19 @@ class SgdbHelper:
 
     def get_game_id(self, game: Game) -> Any:
         """Get grid results for a game. Can raise an exception."""
-        uri = f"{self.base_url}search/autocomplete/{game.name}"
+        kind, _sep, steam_id = game.remote_selection.partition(":")
+        if kind == "steam" and steam_id.isdigit():
+            # Home Lab games with a Steam ID: the exact game, not a name search
+            uri = f"{self.base_url}games/steam/{steam_id}"
+        else:
+            uri = f"{self.base_url}search/autocomplete/{quote(game.name, safe='')}"
         res = requests.get(uri, headers=self.auth_headers, timeout=5)
         match res.status_code:
             case 200:
-                return res.json()["data"][0]["id"]
+                if not (results := res.json().get("data")):
+                    raise SgdbGameNotFound(game.name)
+                # games/steam/ID answers one game, a search a list of them
+                return (results if isinstance(results, dict) else results[0])["id"]
             case 401:
                 raise SgdbAuthError(res.json()["errors"][0])
             case 404:
@@ -103,13 +111,16 @@ class SgdbHelper:
         if not use_sgdb or game.blacklisted:
             return
 
-        image_trunk = shared.covers_dir / game.game_id
-        still = image_trunk.with_suffix(".tiff")
-        animated = image_trunk.with_suffix(".gif")
-        prefer_sgdb = shared.schema.get_boolean("sgdb-prefer")
+        # Home Lab games: the catalog provides the art. SteamGridDB is only a
+        # fallback for Steam games without it, and never searches by name
+        # (it matched "Desktop" to Desktop Dungeons).
+        if game.remote_app:
+            kind, _sep, steam_id = game.remote_selection.partition(":")
+            if game.remote_cover_digest or not (kind == "steam" and steam_id.isdigit()):
+                return
 
-        # Do nothing if file present and not prefer SGDB
-        if not prefer_sgdb and (still.is_file() or animated.is_file()):
+        # Do nothing if there is a cover and SGDB is not preferred
+        if not shared.schema.get_boolean("sgdb-prefer") and covers.find(game.game_id):
             return
 
         # Get ID for the game
@@ -119,7 +130,7 @@ class SgdbHelper:
             logging.warning(
                 "%s while getting SGDB ID for %s", type(error).__name__, game.name
             )
-            raise error
+            raise
 
         # Build different SGDB options to try
         image_uri_kwargs_sets = [{"animated": False}]
@@ -130,14 +141,19 @@ class SgdbHelper:
         for uri_kwargs in image_uri_kwargs_sets:
             try:
                 uri = self.get_image_uri(sgdb_id, **uri_kwargs)
-                response = requests.get(uri, timeout=5)
-                tmp_file = Gio.File.new_tmp()[0]
-                tmp_file_path = tmp_file.get_path()
-                Path(tmp_file_path).write_bytes(response.content)
-                save_cover(game.game_id, convert_cover(tmp_file_path))
-            except SgdbAuthError as error:
+                response = requests.get(uri, timeout=10)
+                response.raise_for_status()
+                tmp_file_path = Path(Gio.File.new_tmp()[0].get_path())
+                tmp_file_path.write_bytes(response.content)
+                # Some animated grids are videos (WebM) no image library reads:
+                # try the next option instead of deleting the current cover.
+                if (cover := covers.convert(tmp_file_path)) is None:
+                    logging.warning("Unreadable SGDB image for %s: %s", game.name, uri)
+                    continue
+                covers.save(game.game_id, cover)
+            except SgdbAuthError:
                 # Let caller handle auth errors
-                raise error
+                raise
             except (HTTPError, SgdbError) as error:
                 logging.warning(
                     "%s while getting image for %s kwargs=%s",

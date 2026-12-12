@@ -100,7 +100,7 @@ class FlatpakSourceIterable(SourceIterable):
 
             values = {
                 "source": self.source.source_id,
-                "added": shared.import_time,
+                "added": self.source.import_time,
                 "name": name,
                 "game_id": self.source.game_id_format.format(game_id=flatpak_id),
                 "executable": self.source.make_executable(flatpak_id=flatpak_id),
@@ -116,7 +116,7 @@ class FlatpakSourceIterable(SourceIterable):
                         None,
                         512,
                         1,
-                        shared.win.get_direction(),
+                        Gtk.Widget.get_default_direction(),
                         0,
                     )
                     .get_file()
@@ -143,7 +143,7 @@ class FlatpakSource(ExecutableFormatSource):
     name = _("Flatpak")
     iterable_class = FlatpakSourceIterable
     executable_format = "flatpak run {flatpak_id}"
-    available_on = {"linux"}
+    available_on = frozenset({"linux"})
 
     locations: FlatpakLocations
 

@@ -3,23 +3,41 @@ data/page.kramo.Cartridges.gschema.xml.in
 data/page.kramo.Cartridges.metainfo.xml.in
 
 data/gtk/details-dialog.blp
-data/gtk/game.blp
 data/gtk/preferences.blp
 data/gtk/shortcuts-dialog.blp
 data/gtk/window.blp
 
 cartridges/main.py
-cartridges/window.py
-cartridges/details_dialog.py
-cartridges/game.py
-cartridges/preferences.py
+cartridges/providers.py
 
-cartridges/utils/create_dialog.py
+cartridges/homelab/agent.py
+cartridges/homelab/catalog.py
+cartridges/homelab/service.py
+cartridges/homelab/stages.py
+cartridges/homelab/stream.py
+
+cartridges/ui/details_dialog.py
+cartridges/ui/cover_picker.py
+cartridges/ui/preferences.py
+cartridges/ui/dialogs.py
+cartridges/ui/game_actions.py
+cartridges/ui/import_flow.py
+cartridges/ui/providers_page.py
+cartridges/ui/home/view.py
+cartridges/ui/home/header.py
+cartridges/ui/home/panel.py
+cartridges/ui/home/text.py
+cartridges/ui/home/providers.py
+cartridges/ui/home/library_filter.py
+cartridges/ui/home/server_status.py
+cartridges/ui/home/launch.py
+cartridges/ui/home/stream_settings.py
+
 cartridges/utils/relative_date.py
 
 cartridges/importer/importer.py
+cartridges/importer/registry.py
 cartridges/importer/source.py
-cartridges/importer/location.py
 cartridges/importer/location.py
 cartridges/importer/bottles_source.py
 cartridges/importer/desktop_source.py

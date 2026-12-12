@@ -2,7 +2,6 @@ blueprints = custom_target(
   'blueprints',
   input: files(
     'gtk/details-dialog.blp',
-    'gtk/game.blp',
     'gtk/preferences.blp',
     'gtk/shortcuts-dialog.blp',
     'gtk/window.blp',
