@@ -1,7 +1,7 @@
 name: Cartuchos
 on:
   push:
-    branches: [home-lab]
+    branches: [main]
     tags: ['cartuchos-v*']
   workflow_dispatch:
 

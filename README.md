@@ -9,7 +9,7 @@
   reorganized, a console-style interface, and games from your own server and GeForce NOW in the same
   library.
 
-  [Download](https://github.com/alexisrocca/cartuchos-home-lab/releases/latest) ·
+  [Download](https://github.com/alexisrocca/cartuchos/releases/latest) ·
   [What's new](#whats-new-compared-to-cartridges) ·
   [Building](#building)
 
@@ -78,7 +78,7 @@
 ## Installation
 
 **Linux:** download `Cartuchos-x86_64.flatpak` from the
-[latest release](https://github.com/alexisrocca/cartuchos-home-lab/releases/latest) and run
+[latest release](https://github.com/alexisrocca/cartuchos/releases/latest) and run
 
 ```sh
 flatpak install --user Cartuchos-x86_64.flatpak

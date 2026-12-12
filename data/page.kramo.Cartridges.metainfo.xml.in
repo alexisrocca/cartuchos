@@ -15,9 +15,9 @@
     <p>Filter by where games play and where they came from, search, sort, hide games and download cover art from SteamGridDB. Keyboard and gamepad friendly.</p>
     <p>Cartuchos is a fork of Cartridges by kramo.</p>
   </description>
-  <url type="homepage">https://github.com/alexisrocca/cartuchos-home-lab</url>
-  <url type="bugtracker">https://github.com/alexisrocca/cartuchos-home-lab/issues</url>
-  <url type="vcs-browser">https://github.com/alexisrocca/cartuchos-home-lab</url>
+  <url type="homepage">https://github.com/alexisrocca/cartuchos</url>
+  <url type="bugtracker">https://github.com/alexisrocca/cartuchos/issues</url>
+  <url type="vcs-browser">https://github.com/alexisrocca/cartuchos</url>
   <developer id="io.github.alexisrocca">
     <name translate="no">Alexis Rocca</name>
   </developer>
@@ -37,27 +37,27 @@
   </requires>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos-home-lab/home-lab/data/screenshots/1.png</image>
+      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos/main/data/screenshots/1.png</image>
       <caption>Carousel with the provider of each game</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos-home-lab/home-lab/data/screenshots/2.png</image>
+      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos/main/data/screenshots/2.png</image>
       <caption>Filter by provider and source</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos-home-lab/home-lab/data/screenshots/3.png</image>
+      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos/main/data/screenshots/3.png</image>
       <caption>Game details and stream settings</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos-home-lab/home-lab/data/screenshots/4.png</image>
+      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos/main/data/screenshots/4.png</image>
       <caption>Every cartridge in a grid</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos-home-lab/home-lab/data/screenshots/5.png</image>
+      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos/main/data/screenshots/5.png</image>
       <caption>Opening a Home Lab game</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos-home-lab/home-lab/data/screenshots/6.png</image>
+      <image>https://raw.githubusercontent.com/alexisrocca/cartuchos/main/data/screenshots/6.png</image>
       <caption>Preferences: Home Lab and GeForce NOW</caption>
     </screenshot>
   </screenshots>

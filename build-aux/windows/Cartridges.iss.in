@@ -1,7 +1,7 @@
 #define MyAppName "Cartuchos"
 #define MyAppVersion "@VERSION@"
 #define MyAppPublisher "Alexis Rocca"
-#define MyAppURL "https://github.com/alexisrocca/cartuchos-home-lab"
+#define MyAppURL "https://github.com/alexisrocca/cartuchos"
 #define MyAppExeName "pythonw.exe"
 
 [Setup]
