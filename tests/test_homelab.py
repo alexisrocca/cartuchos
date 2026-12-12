@@ -294,3 +294,16 @@ def test_wake_on_start_waits_for_the_state():
     agent.emit("changed")
     agent.emit("changed")
     assert agent.woke == 1
+
+
+# -- the automatic catalog sync never turns the server on --
+def test_server_answers_only_when_its_port_does():
+    import socket  # pylint: disable=import-outside-toplevel
+
+    with socket.socket() as server:
+        server.bind(("127.0.0.1", 0))
+        server.listen()
+        port = server.getsockname()[1]
+        assert catalog.server_answers("127.0.0.1", port)
+    assert not catalog.server_answers("127.0.0.1", port, timeout=0.5)
+    assert not catalog.server_answers("", port)

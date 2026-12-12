@@ -28,7 +28,7 @@ import logging
 import lzma
 import os
 import sys
-from time import time
+from time import monotonic, time
 from typing import Any, Callable, Optional
 
 import gi
@@ -109,6 +109,8 @@ class CartridgesApplication(Adw.Application):
         self.import_flow = ImportFlow(self, self.store, self.open_preferences)
         self.window: Optional[CartridgesWindow] = None
         self.init_search_term: Optional[str] = None
+        self._catalog_synced_at = 0.0
+        self._server_was_online = False
 
         self.add_main_option_entries((
             option("search", "s", "Open the app with this term in the search entry", "TERM"),
@@ -148,9 +150,11 @@ class CartridgesApplication(Adw.Application):
 
         if shared.schema.get_boolean("auto-import"):
             self.import_flow.start(quiet=True)
-        # Keep imported Local Cloud games in step with the server's catalog
+        # Keep imported Local Cloud games in step with the server's catalog,
+        # now if it is on and again whenever it comes on. Never turning it on
         if any(game.remote_catalog_id for game in self.store):
             self.import_homelab(quiet=True)
+            self.agent.connect("changed", lambda *_: self._sync_when_online())
 
     def _load_library(self) -> None:
         # Managers first: loaded games get their signals connected too
@@ -240,26 +244,45 @@ class CartridgesApplication(Adw.Application):
         if self.window and (game := self.window.home.game):
             self.actions.search_web(game, site.get_string())
 
+    def _sync_when_online(self) -> None:
+        online = self.agent.online
+        # Once per time it comes on; not again right after a sync
+        if online and not self._server_was_online and monotonic() - self._catalog_synced_at > 60:
+            self.import_homelab(quiet=True)
+        self._server_was_online = online
+
     def import_homelab(self, quiet: bool = False) -> None:
-        """Add the games of the Local Cloud's catalog, and update known ones."""
-        destination = self.homelab.connection().ssh_host
+        """Add the games of the Local Cloud's catalog, and update known ones.
+        Asked for by hand, it reaches the server even if that turns it on;
+        quietly (the automatic sync), only if the server is already on."""
+        connection = self.homelab.connection()
+        destination = connection.ssh_host
         if not catalog.valid_destination(destination):
             if not quiet:
                 self._toast(_("Set the Local Cloud SSH destination in Preferences."))
             return
 
+        def work() -> Optional[list[catalog.CatalogGame]]:
+            if quiet and not catalog.server_answers(connection.host, connection.port):
+                return None
+            return catalog.fetch_catalog(destination)
+
         def done(items: Optional[list[catalog.CatalogGame]], error: Optional[Exception]) -> None:
+            if error is None and items is None:
+                logging.info("Local Cloud is off: its catalog will sync when it is on")
+                return
             if error is not None or items is None:
                 logging.info("Local Cloud catalog unavailable: %s", error)
                 if not quiet:
                     self._toast(str(error) or _("Could not retrieve the Local Cloud catalog over SSH."))
                 return
+            self._catalog_synced_at = monotonic()
             count = catalog.merge_catalog(self.store, destination, items)
             if not quiet:
                 self._toast(ngettext("{} game in the Local Cloud", "{} games in the Local Cloud",
                                      count).format(count))
 
-        run_async(lambda: catalog.fetch_catalog(destination), done)
+        run_async(work, done)
 
     def _toast(self, title: str) -> None:
         if self.window:

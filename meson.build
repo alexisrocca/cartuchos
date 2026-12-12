@@ -1,6 +1,6 @@
 project(
   'cartridges',
-  version: '2.13.1-10',
+  version: '2.13.1-11',
   meson_version: '>= 0.59.0',
   default_options: [
     'warning_level=2',

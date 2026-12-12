@@ -12,6 +12,7 @@ import json
 import logging
 import re
 import select
+import socket
 import subprocess
 import tempfile
 from dataclasses import dataclass
@@ -128,6 +129,19 @@ def parse_catalog(payload: bytes) -> list[CatalogGame]:
         items.append(CatalogGame(identifier, name.strip(), app.strip(), selection, status,
                                  mouse, cover, cover_digest if cover else ""))
     return items
+
+
+def server_answers(host: str, port: int, timeout: float = 2) -> bool:
+    """Whether Wolf's port answers: the server is on. Runs in a worker thread.
+    Only a TCP connection, so it can't turn the server on (an ssh can: the
+    ssh alias of the Local Cloud setup wakes the server before connecting)."""
+    if not host:
+        return False
+    try:
+        socket.create_connection((host, port), timeout=timeout).close()
+    except OSError:
+        return False
+    return True
 
 
 def fetch_catalog(destination: str) -> list[CatalogGame]:

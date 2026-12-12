@@ -63,6 +63,11 @@
   </screenshots>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.13.1-11" date="2026-12-12">
+      <description translate="no">
+        <p>Opening Cartuchos no longer turns the Local Cloud on: its catalog syncs only while the server is already on, and again whenever it comes on.</p>
+      </description>
+    </release>
     <release version="2.13.1-10" date="2026-12-12">
       <description translate="no">
         <ul>
