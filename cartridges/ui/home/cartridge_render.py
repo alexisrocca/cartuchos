@@ -197,8 +197,8 @@ def draw_cartridge(snapshot: Gtk.Snapshot, pose: Pose, texture: Optional[Gdk.Tex
     # ilumina según hacia dónde mira en 3D, con una luz arriba a la izquierda:
     # difusa más un brillo especular. Todo en 2D sobre lo ya proyectado.
     rotation = rotation_of(pose)
-    draw_side_faces(snapshot, front, projected_front, projected_back, rotation, light,
-                    width * pose.scale / 3.5)
+    draw_side_faces(snapshot, matrix, front, projected_front, projected_back, rotation, light,
+                    width, height, thickness, radius)
 
     # Frente: se dibuja plano en una textura (una vez por juego) y en
     # perspectiva solo se pone esa textura. Recortes y sombras bajo una
@@ -291,13 +291,15 @@ def side_shade(rotation: list, nx: float, ny: float) -> float:
     return 0.09 + 0.48 * diffuse + 0.22 * spec
 
 
-def draw_side_faces(snapshot: Gtk.Snapshot, front: list, projected_front: list, projected_back: list,
-                    rotation: list, light: float, grain_tile: float) -> None:
+def draw_side_faces(snapshot: Gtk.Snapshot, matrix: list, front: list, projected_front: list,
+                    projected_back: list, rotation: list, light: float,
+                    width: float, height: float, thickness: float, radius: float) -> None:
     """The visible sides of the edge, each one a single shape (with its
     corners) shaded by where it faces in 3D: diffuse plus specular. A side
     counts as visible when, on screen, its back edge sticks out past the
     front one by about a pixel (with perspective, the angle alone lies)."""
     count = len(front)
+    grain_tile = width / 3.5               # el mismo grano que el frente, en unidades del cartucho
     for (nx, ny), (start, end) in zip(SIDES, side_spans(count)):
         fs, fe = projected_front[start % count], projected_front[end % count]
         bs, be = projected_back[start % count], projected_back[end % count]
@@ -309,17 +311,37 @@ def draw_side_faces(snapshot: Gtk.Snapshot, front: list, projected_front: list, 
         idx = [i % count for i in range(start, end + 1)]
         points = [projected_front[i] for i in idx] + [projected_back[i] for i in reversed(idx)]
         v = side_shade(rotation, nx, ny) * light
-        # El mismo grano mate que el frente, anclado al cartucho para que se
-        # mueva con él (no que "nade" por encima al pasar de juego).
         xs, ys = [p[0] for p in points], [p[1] for p in points]
         area = rect(min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys))
-        ax, ay = projected_front[0]
         snapshot.push_fill(polygon(points), Gsk.FillRule.WINDING)
         snapshot.append_color(rgba(v * .94, v * .97, v * 1.08), area)
-        snapshot.push_repeat(area, rect(ax, ay, grain_tile, grain_tile))
-        snapshot.append_texture(grain_texture(), rect(ax, ay, grain_tile, grain_tile))
+        if out >= 2:                       # más angosto, el grano no se ve
+            append_side_grain(snapshot, matrix, nx, ny, width, height, thickness, radius, grain_tile)
         snapshot.pop()
-        snapshot.pop()
+
+
+def append_side_grain(snapshot: Gtk.Snapshot, matrix: list, nx: float, ny: float, width: float,
+                      height: float, thickness: float, radius: float, tile: float) -> None:
+    """The matte grain of the plastic on one side, laid on that side's own
+    plane (a homography, like the front) so it turns and shrinks with it.
+    Tiled in screen space it stayed put while the side turned under it,
+    and the edge looked like a window onto a texture behind (parallax)."""
+    tx, ty = -ny, nx                       # a lo largo del lado
+    cx, cy = nx * width / 2, ny * height / 2
+    half = (height if nx else width) / 2 - radius
+    depth = thickness / 2
+    plane = [(-half, -depth), (half, -depth), (half, depth), (-half, depth)]
+    screen = [project(matrix, cx + tx * s, cy + ty * s, d) for s, d in plane]
+    snapshot.save()
+    snapshot.transform(homography(plane, screen))
+    # Un poco más que el lado plano: cubre también las esquinas redondeadas
+    # (el recorte ya es la forma exacta del lado, en pantalla).
+    margin = radius * 2
+    snapshot.push_repeat(rect(-half - margin, -depth - margin, 2 * (half + margin), 2 * (depth + margin)),
+                         rect(0, 0, tile, tile))
+    snapshot.append_texture(grain_texture(), rect(0, 0, tile, tile))
+    snapshot.pop()
+    snapshot.restore()
 
 
 def append_front_light(snapshot: Gtk.Snapshot, width: float, height: float, rotation: list) -> None:
